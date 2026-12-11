@@ -213,21 +213,10 @@
     ui.sura = el('select', { id: 'sura', title: 'Sura (Ctrl+G)' });
     for (var s = 1; s <= 114; s++) ui.sura.appendChild(el('option', { value: s, text: s + '. ' + suraName(s) }));
     ui.sura.onchange = function () { go(Desk.gid(Number(ui.sura.value), 1)); };
-    ui.aya = el('input', { id: 'aya', type: 'number', min: 1, title: 'Oyat' });
-    ui.aya.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); gotoInput(); } };
+    ui.aya = el('select', { id: 'aya', title: 'Oyat' });
+    ui.aya.onchange = gotoInput;
     var goBtn = el('button', { 'class': 'tb', text: 'O‘tish', title: 'Oyatga o‘tish', onclick: gotoInput });
     bar.appendChild(el('div', { 'class': 'grp' }, [el('label', { 'for': 'sura', text: 'Sura' }), ui.sura, el('label', { 'for': 'aya', text: 'Oyat' }), ui.aya, goBtn]));
-    bar.appendChild(el('div', { 'class': 'grp' }, [
-      tb('first', 'Oldingi sura (Ctrl+Alt+↑)', function () { sura(-1); }),
-      tb('prev', 'Oldingi oyat (Alt+←)', function () { aya(-1); }),
-      tb('next', 'Keyingi oyat (Alt+→)', function () { aya(1); }),
-      tb('last', 'Keyingi sura (Ctrl+Alt+↓)', function () { sura(1); })]));
-    bar.appendChild(el('div', { 'class': 'sep' }));
-    ui.where = el('span', { id: 'where' });
-    bar.appendChild(el('div', { 'class': 'grp' }, [
-      tb(null, 'Oldingi sahifa (Alt+↑)', function () { page(-1); }, '‹'), ui.where,
-      tb(null, 'Keyingi sahifa (Alt+↓)', function () { page(1); }, '›'),
-      tb('random', 'Tasodifiy oyat (Ctrl+Shift+R)', random)]));
     bar.appendChild(el('div', { 'class': 'sep' }));
     var seg = el('div', { 'class': 'seg2', role: 'tablist', title: 'Tajvid: rangli harflar va qoidalar · Tasrif: so‘z jadvallari' }, [
       el('button', { 'class': S.tajweed ? 'on' : '', text: 'Tajvid', onclick: function () { if (!S.tajweed) setTajweed(true); } }),
@@ -253,6 +242,13 @@
     drawHistory(); update();
   }
   Q3.ui = ui; Q3.drawToolbar = drawToolbar;
+  // the verse list of the sura shown in the sura list
+  function ayaOptions(s) {
+    if (Number(ui.aya.getAttribute('data-s')) === s) return;
+    ui.aya.innerHTML = '';
+    for (var a = 1, n = Desk.count(s); a <= n; a++) ui.aya.appendChild(el('option', { value: a, text: a }));
+    ui.aya.setAttribute('data-s', s);
+  }
   function gotoInput() {
     var s = Number(ui.sura.value), a = Math.max(1, Math.min(Desk.count(s), Number(ui.aya.value) || 1));
     go(Desk.gid(s, a));
@@ -264,9 +260,8 @@
   function update() {
     var g = focusG >= 0 ? focusG : cur, p = Desk.ref(g);
     if (ui.sura && document.activeElement !== ui.sura) ui.sura.value = p.s;
-    if (ui.aya && document.activeElement !== ui.aya) { ui.aya.value = p.a; ui.aya.max = Desk.count(p.s); }
-    if (ui.where) ui.where.textContent = (range ? label(range) + ' · ' : '') + Desk.juzOf(g) + '-juz · Hizb ' + Desk.hizbText(Desk.quarterOf(g)) + ' · ' + Desk.pageOf(g) + '-sahifa';
-    if (S.details) {
+    if (ui.aya && document.activeElement !== ui.aya) { ayaOptions(p.s); ui.aya.value = p.a; }
+    {
       var first = Desk.gid(p.s, 1), lastG = first + Desk.count(p.s) - 1;
       var j1 = Desk.juzOf(first), j2 = Desk.juzOf(lastG), pg1 = Desk.pageOf(first), pg2 = Desk.pageOf(lastG);
       details.innerHTML = '';

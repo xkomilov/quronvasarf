@@ -404,7 +404,6 @@
       [{ label: 'Tasdiqlash', primary: true, run: function () { S.pageSize = Math.max(1, Number(n.value) || 10); S.paging = 'count'; Q3.changed(true); drawMenus(); } }, { label: 'Bekor qilish' }]);
   }
   function gotoDialog() {
-    if (S.toolbar && Q3.ui.sura) { Q3.ui.aya.focus(); Q3.ui.aya.select(); return; }
     var t = el('input', { type: 'text', placeholder: 'sura:oyat — masalan 2:255 yoki 36' });
     dialog('Oyatga o‘tish', [el('div', { 'class': 'form' }, row('Sura va oyat', t, 'Sura raqami yoki «sura:oyat»'))],
       [{ label: 'O‘tish', primary: true, run: function () {
