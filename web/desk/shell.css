@@ -2,6 +2,7 @@
    Muallif: Xayrullo Komilov. */
 @font-face { font-family: 'QuranFont'; src: url('../fonts/ScheherazadeRegOT.ttf'); }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
 body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
   font: 13px/1.4 'Segoe UI', Tahoma, sans-serif; user-select: none; text-rendering: optimizeLegibility; }
