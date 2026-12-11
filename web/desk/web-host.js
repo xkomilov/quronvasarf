@@ -121,9 +121,31 @@
     });
     return p;
   }
-  function safeId(s) {
-    s = String(s || '').toLowerCase().replace(/[^a-z0-9.-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
-    return !s ? 'item' : s.slice(0, 40);
+  function slug(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9.-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '').slice(0, 40).replace(/[-.]+$/, '');
+  }
+  // a short fixed code for a name written in other letters (Cyrillic, Arabic...); the same as the window's
+  function hash(s) {
+    var h = 2166136261; s = String(s || '');
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function safeId(name) { var s = slug(name); return s.length < 2 ? 't' + hash(name) : s; }
+  // "uz" is the translation that comes with the program, so an added one never gets that name
+  function translationId(language, name) {
+    var lang = slug(language), n = slug(name);
+    if (n.length < 2) n = 't' + hash(name);
+    var id = lang ? lang + '.' + n : n;
+    return id === 'uz' ? 'uz.t' + hash(name) : id;
+  }
+  // an earlier import named "uz" (a name in Cyrillic letters) clashed with the built-in translation
+  function repairClash() {
+    var f = files['translations/uz'];
+    if (!f) return;
+    var id = 'uz.t' + hash(f.item.name);
+    host.DeleteItem('translations', 'uz');
+    f.item.id = id;
+    store('translations', f.item, f.text.replace('qsTranslation({"id":"uz"', 'qsTranslation({"id":"' + id + '"'));
   }
   function baseName(n) { return n.replace(/^.*[\\/]/, '').replace(/\.[^.]*$/, ''); }
   function verseLines(text, delimiter) {
@@ -174,7 +196,7 @@
             lat = (sample.match(/\p{L}/gu) || []).length - ar;
           direction = ar > lat ? 'rtl' : 'ltr';
         }
-        var item = { id: safeId(language ? language + '.' + name : name), name: name, language: language, direction: direction };
+        var item = { id: translationId(language, name), name: name, language: language, direction: direction };
         var full = { id: item.id, name: name, language: language, direction: direction, lines: lines };
         store('translations', item, 'qsTranslation(' + json(full) + ');\n');
         done(item);
@@ -294,7 +316,7 @@
     ImportThemeAsync: function (done) { pick('.css', function (f) { importTheme(f, done); }); }
   };
 
-  openDb(function () { ready = true; waiting.splice(0).forEach(function (f) { f(); }); });
+  openDb(function () { repairClash(); ready = true; waiting.splice(0).forEach(function (f) { f(); }); });
   // installable: the browser keeps the pages (sw.js); needs https or this computer (localhost)
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
