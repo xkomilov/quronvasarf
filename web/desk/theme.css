@@ -1,0 +1,23 @@
+/* Qur'on va Sarf 3 - Windows. Muallif: Xayrullo Komilov. Colour themes of the window and the reader. */
+:root, body.theme-samarqand {
+  --bg: #ffffff; --card: #ffffff; --ink: #0c0c0c; --muted: #44535a; --line: #c9e4e2;
+  --brand: #0d5fa8; --brand2: #16a196; --gold: #f5a623; --gold-soft: #fff4d6; --hl: #ffe066;
+  --bar: #f2f9f8; --bar-ink: #0c2f3a; --tool: #e4f4f2; --sel: #effaf8;
+  --tb-bg: #ffffff; --tb-line: #bcdcd9; --tb-hover: #d9f1ee; --seg: #e1efee;
+}
+body.theme-lavh { --bg: #f1f5ee; --card: #fbfdf8; --ink: #1f2d22; --muted: #66745f; --line: #d6e0cd;
+  --brand: #2f5d50; --brand2: #3e8e7e; --gold: #e0a020; --gold-soft: #f6f1e4; --bar: #f1f6ec; --bar-ink: #1f2d22;
+  --tool: #e4ebdd; --sel: #eaf1e2; }
+body.theme-qolyozma { --bg: #f2e9d4; --card: #fbf5e6; --ink: #3b2a17; --muted: #7d6648; --line: #e1d1ad;
+  --brand: #7a4b1e; --brand2: #a0672a; --gold: #b07d2a; --gold-soft: #f3e6c4; --bar: #efe3c6; --bar-ink: #3b2a17;
+  --tool: #eadcb9; --sel: #efe2c2; }
+body.theme-osmon { --bg: #eaf2fb; --card: #ffffff; --ink: #14263b; --muted: #5a6f87; --line: #cfdcec;
+  --brand: #1f5fa8; --brand2: #2b86d6; --gold: #d99a2b; --gold-soft: #fff3db; --bar: #eef4fc; --bar-ink: #14263b;
+  --tool: #dde9f6; --sel: #e6eefa; }
+body.theme-oq { --bg: #ffffff; --card: #ffffff; --ink: #1b1b1b; --muted: #666; --line: #e3e3e3;
+  --brand: #2f5d50; --brand2: #3e8e7e; --gold: #e0a020; --gold-soft: #f6f1e4; --bar: #f7f7f7; --bar-ink: #1b1b1b;
+  --tool: #f1f1f1; --sel: #eef5f2; }
+body.theme-kecha { --bg: #10191d; --card: #172328; --ink: #e5eef0; --muted: #94aab1; --line: #2a3c42;
+  --brand: #5fb3d9; --brand2: #4fc7bf; --gold: #e0a64a; --gold-soft: #2a2416; --hl: #6b5a17;
+  --bar: #0b1316; --bar-ink: #e5eef0; --tool: #142026; --sel: #1d2e35;
+  --tb-bg: #1b2a30; --tb-line: #2f454c; --tb-hover: #24383f; --seg: #142026; }

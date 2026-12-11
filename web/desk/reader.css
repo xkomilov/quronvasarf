@@ -1,0 +1,66 @@
+/* Qur'on va Sarf 3 - Windows reader page. Muallif: Xayrullo Komilov.
+ * Loaded after app.css: the window has its own menu and tool bars, so the page has none. */
+html { scroll-behavior: auto; }
+body { font-size: 16px; font-family: 'Segoe UI', Tahoma, sans-serif; text-rendering: optimizeLegibility; }
+/* sharp text: solid dark ink, no faded layers */
+.aya .quran, .bismillah { color: #000; }
+body.theme-kecha .aya .quran, body.theme-kecha .bismillah { color: var(--ink); }
+.aya .trans { color: var(--ink); line-height: 1.55; }
+.aya { border-bottom: 1px solid var(--line); border-radius: 0; }
+.sura-head { background: var(--card); box-shadow: none; }
+/* buttons of the sarf panel that cannot be used for this word: readable, not white on grey */
+.sarf-panel button:disabled, .sarf-tasrif-controls button:disabled { background: #eef2f3 !important; color: #7d8a8f !important;
+  border: 1px solid #cfd8db !important; opacity: 1 !important; }
+.sarf-tasrif-controls .sarf-action-schema:not(:disabled) { background: #11806f; }
+.sarf-tasrif-controls .sarf-action-bob:not(:disabled) { background: #b0472f; }
+.wrap { max-width: 1180px; padding: 8px 22px 60px; }
+.aya { scroll-margin-top: 12px; padding: 12px 10px 10px; }
+.aya .quran { font-family: var(--qfont, 'QuranFont'), 'QuranFont', serif; }
+.bismillah, .sura-head .ar { font-family: var(--qfont, 'QuranFont'), 'QuranFont', serif; }
+/* the verse picked with the keyboard or a search result, and the one being recited */
+.aya.focus { background: var(--sel); border-radius: 10px; box-shadow: inset 3px 0 0 var(--brand2); }
+.aya.current { background: var(--gold-soft); }
+.qs-hit, .qs-hit * { background: var(--hl) !important; color: #1b1b1b !important; border-radius: 4px; }
+.trans mark { background: var(--hl); color: #1b1b1b; border-radius: 3px; padding: 0 1px; }
+.trans .tname { display: block; font-size: 12px; color: var(--muted); margin-bottom: 1px; }
+.trans + .trans { border-top: 1px dotted var(--line); padding-top: 4px; }
+.trans[dir="rtl"] { direction: rtl; text-align: right; }
+
+/* layouts (Ko'rinish -> Joylashuv) */
+body.layout-quran .aya .trans, body.layout-quran .sura-head .uz small { display: none; }
+body.layout-trans .aya .quran { display: none; }
+body.layout-side .aya { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; direction: ltr; align-items: start; }
+body.layout-side .aya .quran { grid-column: 2; grid-row: 1 / span 9; direction: rtl; }
+body.layout-side .aya .trans { grid-column: 1; margin-top: 10px; }
+body.layout-side .aya .aya-tools { grid-column: 1; }
+/* Qur'on as one block of text, like a printed page; the verse rows open from the verse number */
+body.quran-block #reader { text-align: justify; }
+body.quran-block .aya { display: inline; padding: 0; border: 0; }
+body.quran-block .aya .quran { display: inline; line-height: 2.2; }
+body.quran-block .aya .trans, body.quran-block .aya .aya-tools { display: none; }
+body.quran-block .aya.focus .quran, body.quran-block .aya.current .quran { background: var(--sel); border-radius: 8px; }
+body.quran-block .sura-head, body.quran-block .bismillah { display: block; }
+
+/* page navigation at the end of a page */
+.page-nav { display: flex; gap: 10px; margin: 22px 0 8px; direction: ltr; }
+.page-nav button { flex: 1; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+  color: var(--brand); font-weight: 600; cursor: pointer; }
+.page-nav button:hover { border-color: var(--brand2); }
+.page-nav button:disabled { color: #9aa7ab; cursor: default; }
+.page-nav small { display: block; font-weight: 400; color: var(--muted); }
+
+/* the sarf panel beside the text, under the window's bars */
+@media (min-width: 720px) {
+  .sarf-panel { top: 0 !important; }
+}
+body.sarf-full .sarf-panel { top: 0 !important; }
+.sarf-panel { padding-bottom: 30px !important; }
+.tj-tip { left: auto; right: 24px; width: min(560px, calc(100% - 48px)); }
+.aya-tools { margin-top: 6px; padding-top: 6px; }
+.aya-listen, .pb-step, .pb-seg button { cursor: pointer; }
+.aya-listen:hover { background: var(--sel); }
+.ayaSign:hover { text-decoration: underline; }
+.toast { bottom: 24px; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 6px; border: 3px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }

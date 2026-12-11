@@ -1,0 +1,25 @@
+{
+ "name": "Qur’on va Sarf",
+ "short_name": "Qur’on va Sarf",
+ "description": "Qur’on matni, o‘zbekcha tarjima, tajvid, sarf tahlili va tilovat. Xayrullo Komilov loyihasi.",
+ "lang": "uz",
+ "start_url": "shell.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#16a196",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "web/logo.png",
+   "sizes": "256x256",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

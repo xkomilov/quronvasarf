@@ -1,0 +1,72 @@
+.sarf-word { cursor: pointer }
+.sarf-selected { background-color: #ffd869 }
+.sarf-word:hover { text-decoration: underline }
+/* the chosen word is marked by its background, never underlined */
+.sarf-word:focus, .sarf-selected, .sarf-selected:hover { text-decoration: none }
+.sarf-panel { position: absolute; top: 42px; right: 10px; width: 39%; min-width: 230px;
+  overflow: auto; background: #fff; color: #111; border: 1px solid ThreeDShadow; padding: 12px;
+  z-index: 10000; box-shadow: 0 2px 8px rgba(0,0,0,.2); text-align: start }
+.sarf-panel h2 { font-size: 1.2em; margin: 0 0 12px; padding-right: 45px }
+.sarf-panel h3 { font-size: 1.1em; margin: 10px 0 6px }
+.sarf-close { position: absolute; right: 6px; top: 6px }
+.sarf-content p { margin: 3px 0 5px }
+.sarf-content .sarf-ar { line-height: 1.2 !important }
+.sarf-segment { border-top: 1px solid ThreeDShadow; padding: 4px 0 }
+.sarf-line, .sarf-related { margin: 3px 0 }
+.sarf-family-link { color: #15456b; text-decoration: underline }
+.sarf-group { display: block; margin: 7px 0; white-space: normal }
+.sarf-body { overflow: auto }
+.sarf-panel table { border-collapse: collapse; width: auto }
+.sarf-panel th, .sarf-panel td { padding: 4px 8px; border: 1px solid ThreeDShadow; text-align: center; white-space: nowrap }
+.sarf-ar { display: inline; padding: 0 2px; unicode-bidi: embed }
+@media print { .sarf-panel { display: none } }
+
+.sarf-tasrif-controls { margin: 10px 0 }
+.sarf-tasrif-controls button { margin: 0 6px 5px 0 }
+.sarf-tasrif-result { overflow-x: auto; max-width: 100%; padding-bottom: 3px }
+.sarf-panel .sarf-summary-table th, .sarf-panel .sarf-summary-table td { white-space: normal }
+
+.sarf-tasrif-controls button { font-weight: bold; color: #fff; padding: 6px 10px }
+.sarf-action-schema { background: #0f5c4d }
+.sarf-action-bob { background: #743023 }
+.sarf-bob-table-wrap { max-width: 58em }
+.sarf-panel .sarf-bob-table { width: 100% }
+.sarf-panel .sarf-bob-table th, .sarf-panel .sarf-bob-table td { white-space: normal }
+.sarf-panel .sarf-bob-table .sarf-ar { white-space: nowrap }
+.sarf-panel .sarf-bob-table .sarf-bob-explanation { width: 28%; text-align: left; word-wrap: break-word }
+.sarf-bob-selected td, .sarf-bob-selected th { background: #e8f1ed }
+.sarf-a2-table .sarf-current-form { background: #d7eee4 }
+.sarf-a2-table .sarf-a2-nominal { text-align: left }
+.sarf-form-status { color: #171717; font-size: 0.84em; white-space: normal }
+
+/* tajweed colours, same as the legend in SarfTajweed.java */
+.tj-a { color: #9a9a9a !important }
+.tj-b { color: #9a9a9a !important }
+.tj-c { color: #9a9a9a !important }
+.tj-d { color: #ff7e1e !important }
+.tj-e { color: #9400a8 !important }
+.tj-f { color: #d500b7 !important }
+.tj-g { color: #169777 !important }
+.tj-h { color: #168000 !important }
+.tj-i { color: #58b800 !important }
+.tj-j { color: #9a9a9a !important }
+.tj-k { color: #9a9a9a !important }
+.tj-l { color: #169fd9 !important }
+.tj-m { color: #dd0008 !important }
+.tj-n { color: #3d9df0 !important }
+.tj-o { color: #5b6cff !important }
+.tj-p { color: #1d2fd8 !important }
+.tj-q { color: #8a1253 !important }
+.sarf-play{display:inline-block;cursor:pointer;width:40px;height:36px;padding-top:2px;font-size:1px;line-height:28px;text-align:center;vertical-align:middle;margin:0 8px;border:2px solid #0f6f73;background:#ffffff;border-radius:8px}
+.sarf-aya-tools{margin:6px 0 2px;padding:0;font-family:Tahoma,Arial,sans-serif;font-size:13px;line-height:30px;white-space:nowrap}
+.sarf-aya-tools .sarf-play{margin:0 0 0 10px}
+.sarf-play-lit{background:#d8f3f1 !important;border-color:#f2a93b !important}
+.sarf-pb-loading .sarf-play-lit{background:#fff1d2 !important}
+.sarf-pb-seg{display:inline-block;vertical-align:middle;border:1px solid #9bb7b8;border-radius:14px;overflow:hidden;margin-left:10px}
+.sarf-pb-rep{display:inline-block;vertical-align:middle}
+.sarf-pb-speed{display:inline-block;padding:0 9px;cursor:pointer;color:#55696b}
+.sarf-pb-on{background:#14a7a0;color:#ffffff;font-weight:bold}
+.sarf-pb-step{display:inline-block;vertical-align:middle;width:26px;height:26px;line-height:24px;text-align:center;border:1px solid #9bb7b8;border-radius:13px;cursor:pointer;font-size:16px}
+.sarf-pb-count{display:inline-block;vertical-align:middle;min-width:44px;text-align:center;color:#55696b}
+.sarf-pb-custom .sarf-pb-count{color:#b8860b;font-weight:bold}
+.sarf-pb-playing .sarf-pb-count{color:#0f6f73;font-weight:bold}
