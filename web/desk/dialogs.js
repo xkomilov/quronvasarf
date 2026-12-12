@@ -159,7 +159,7 @@
   }
   // the Windows window answers at once; a web browser answers when the user has picked the file
   function hostAsync(name, args, accept, done) {
-    if (Q3.host && Q3.host.web) {
+    if (Q3.webHost) {
       var a = name === 'OpenText' ? [accept] : [];
       Q3.host[name + 'Async'].apply(Q3.host, a.concat([function (r) { done(r); }]));
     } else done(hostCall.apply(null, [name].concat(args)));
@@ -336,7 +336,7 @@
   // offline audio: every verse of a reciter, and every word (for the sarf panel)
   function packsDialog() {
     if (!Q3.N) { toast('Faqat dasturning o‘zida ishlaydi'); return; }
-    if (Q3.host && Q3.host.web) {
+    if (Q3.webHost) {
       alertBox('Oflayn audio', 'Brauzer versiyasida tilovat va so‘zlar audiosi internetdan (EveryAyah.com, audio.qurancdn.com) tinglanadi. To‘liq oflayn audio paketlari Windows dasturida yuklab olinadi.');
       return;
     }

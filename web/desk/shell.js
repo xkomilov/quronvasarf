@@ -8,7 +8,9 @@
   var host = null;
   try { host = N && N.host ? N.host() : null; } catch (e) {}
   var S = Desk.settings();
-  var Q3 = window.Q3 = { N: N, host: host, S: S };
+  // The Windows window gives a proxy that answers every property name (so host.web is always truthy there):
+  // the browser stand-in is recognised by identity instead.
+  var Q3 = window.Q3 = { N: N, host: host, S: S, webHost: !!(host && window.__qsWebHost && host === window.__qsWebHost) };
 
   // ---- small helpers ---------------------------------------------------------------------------------
   function el(tag, attrs, children) {
