@@ -150,3 +150,26 @@ button, select, input { font: inherit; color: inherit; }
 .about p { margin: 0 0 8px; }
 .toast { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 1100; padding: 8px 16px;
   border-radius: 18px; background: rgba(20,30,35,.92); color: #fff; font-size: 13px; display: none; max-width: 80%; }
+
+/* Lug'at (so'zlarni yodlash) */
+.lugat .lg-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.lugat .lg-tools select, .lugat .lg-tools input { height: 30px; border-radius: 6px; border: 1px solid var(--line); background: var(--tb-bg, #fff); color: var(--ink); padding: 0 6px; }
+.lugat .lg-tools input { flex: 1; min-width: 160px; }
+.lg-sum { font-size: 13px; margin: 4px 0 8px; }
+.lg-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 2px 0 4px; }
+.lg-bar i { display: block; height: 100%; background: var(--brand2, #16a196); }
+.lg-list { max-height: 52vh; }
+.lg-root { cursor: pointer; }
+.lg-rootar { font-size: 26px; line-height: 1.5; color: var(--brand); min-width: 90px; }
+.lg-caret { width: 14px; color: var(--muted); }
+.lg-ar { font-size: 24px; line-height: 1.5; min-width: 110px; text-align: right; }
+.lg-form { padding-left: 24px; }
+.lg-form.other { opacity: .72; background: var(--tool); }
+.lg-more { color: var(--muted); cursor: pointer; padding-left: 24px; }
+.lg-go { min-width: 52px; }
+.lg-info, .lg-note { color: var(--muted); font-size: 12px; }
+.lg-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.lg-card { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--tool); }
+.lg-card b { display: block; font-size: 18px; color: var(--brand); }
+.lg-card small { color: var(--muted); }
+.lg-stat { max-height: 40vh; }

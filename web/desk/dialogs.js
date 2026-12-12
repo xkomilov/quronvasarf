@@ -639,6 +639,7 @@
           { label: 'Qori (tilovat)…', run: reciterDialog }] },
         { label: 'Sarf tahlili tili…', run: sarfLanguageDialog },
         { label: 'Qidiruv', key: 'Ctrl+F', run: Q3.searchFocus },
+        { label: 'Lug‘at (so‘zlarni yodlash)…', key: 'Ctrl+L', run: Q3.lugat },
         { label: 'Oflayn audio…', run: packsDialog },
         { sep: true },
         { label: 'Sozlamalar…', run: function () { settingsDialog(); } }] },
@@ -658,6 +659,7 @@
   B('Ctrl+Shift+P', 'Chop etish', print);
   B('Ctrl+Q', 'Chiqish', function () { if (Q3.host) Q3.host.Exit(); });
   B('Ctrl+R', 'Qayta yuklash', reload);
+  B('Ctrl+L', 'Lug‘at (so‘zlarni yodlash)', function () { Q3.lugat(); });
   B('F5', null, reload);
   B('F11', 'To‘liq ekran', fullScreen);
   B('Ctrl+Shift+R', 'Tasodifiy oyat', Q3.random);
