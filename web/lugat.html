@@ -227,7 +227,7 @@
     sura.value = Number(sel.value) || 1;
     var label = { print: 'Chop etish', pdf: 'PDF ga saqlash', xlsx: 'Excel (.xlsx) ga saqlash' };
     A.sheet(label[kind], [el('div', { 'class': 'lg-opt-row' }, [el('span', { text: 'Suraning yangi so‘zlari' }), sura]), el('div', { 'class': 'lg-opt-row' }, [el('span', { text: 'Qaysi so‘zlar' }), fil]),
-      el('p', { 'class': 'lg-note', text: kind === 'pdf' ? 'Chop etish oynasida printer o‘rniga «PDF sifatida saqlash» ni tanlang.' : kind === 'xlsx' ? 'Jadval: sura, o‘zak, shakl, turi, tarjima, uchrash soni, birinchi oyat, yodlandi belgisi va quti.' : 'O‘zak bo‘yicha guruhlangan jadval.' }),
+      el('p', { 'class': 'lg-note', text: kind === 'pdf' ? 'Chop etish oynasida printer o‘rniga «PDF sifatida saqlash» ni tanlang.' : kind === 'xlsx' ? 'Jadval: sura, o‘zak, shakl, turi, tarjima; ostida har bir o‘xshash shakl alohida qatorda; uchrash soni, birinchi oyat, yodlandi belgisi va quti.' : 'O‘zak bo‘yicha guruhlangan jadval.' }),
       el('button', { 'class': 'btn lg-close-sheet', text: label[kind], onclick: function () {
         var rows = L.collect(Number(sura.value), fil.value);
         if (!rows.length) { A.toast('Tanlangan shartga mos so‘z yo‘q'); return; }

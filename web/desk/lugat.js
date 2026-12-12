@@ -433,10 +433,10 @@
     var ri = 1, kn = known(), cards = srs().cards;
     function put(vals) { ri++; data.push('<row r="' + ri + '">' + vals.map(function (v, ci) { return cell(ci, ri, v, ci === 3 || ci === 6 ? 2 : 0); }).join('') + '</row>'); }
     rows.forEach(function (r) {
-      put([r.sura, suraName(r.sura), r.root, r.form, posName(r), r.gloss, '', '', r.n, r.sura + ':' + r.aya, r.done ? 'Ha' : '', r.box || 0]);
+      put([r.sura, Q3.suraName(r.sura), r.root, r.form, posName(r), r.gloss, '', '', r.n, r.sura + ':' + r.aya, r.done ? 'Ha' : '', r.box || 0]);
       // o'xshash shakllar: har biri alohida qatorda, tarjimasi asosiy shakl tarjimasidan keyingi ustunlarda
       r.similar.forEach(function (x) {
-        put([r.sura, suraName(r.sura), r.root, '', posName(x), '', x.form, x.gloss, x.n, x.sura + ':' + x.aya, kn[x.key] ? 'Ha' : '', cards[x.key] ? cards[x.key][0] : 0]);
+        put([r.sura, Q3.suraName(r.sura), r.root, '', posName(x), '', x.form, x.gloss, x.n, x.sura + ':' + x.aya, kn[x.key] ? 'Ha' : '', cards[x.key] ? cards[x.key][0] : 0]);
       });
     });
     var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
@@ -462,7 +462,7 @@
       var names = { print: 'Lug‘atni chop etish', pdf: 'Lug‘atni PDF ga saqlash', xlsx: 'Lug‘atni Excel (.xlsx) ga eksport qilish' };
       var label = { print: 'Chop etish', pdf: 'PDF saqlash', xlsx: 'Excel saqlash' };
       Q3.dialog(names[kind], [el('div', { 'class': 'form' }, [el('label', { text: 'Qaysi suraning yangi so‘zlari' }), sura, el('label', { text: 'Qaysi so‘zlar' }), fil,
-        el('p', { 'class': 'lg-note', text: kind === 'xlsx' ? 'Jadval: sura, o‘zak, shakl, turi, tarjima, uchrash soni, birinchi oyat, yodlandi belgisi va quti.' : 'O‘zak bo‘yicha guruhlangan jadval: shakl, tarjima, turi, uchrash soni, oyat va yodlandi belgisi.' + (Q3.webHost && kind === 'pdf' ? ' Brauzerda chop etish oynasidan «PDF sifatida saqlash» ni tanlang.' : '') })])],
+        el('p', { 'class': 'lg-note', text: kind === 'xlsx' ? 'Jadval: sura, o‘zak, shakl, turi, tarjima; ostida har bir o‘xshash shakl alohida qatorda; uchrash soni, birinchi oyat, yodlandi belgisi va quti.' : 'O‘zak bo‘yicha guruhlangan jadval: shakl, tarjima, turi, uchrash soni, oyat va yodlandi belgisi.' + (Q3.webHost && kind === 'pdf' ? ' Brauzerda chop etish oynasidan «PDF sifatida saqlash» ni tanlang.' : '') })])],
       [{ label: label[kind], primary: true, run: function () {
         var rows = collect(Number(sura.value), fil.value);
         if (!rows.length) { toast('Tanlangan shartga mos so‘z yo‘q'); return false; }
