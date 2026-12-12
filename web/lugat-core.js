@@ -126,6 +126,20 @@
     return LEM[lk].some(function (r) { return kn[r.key]; }) ? 'known' : 'unknown';
   }
 
+  // so'z paneli uchun: bosilgan so'zning lug'at yozuvi va shu o'zakning o'xshash shakllari
+  function view(r) { return { key: r.key, form: r.form, gloss: r.gloss, pos: posName(r), n: r.n, known: !!known()[r.key] }; }
+  function word(s, a, k) {
+    if (!CODE) return undefined;
+    var lk = CODE.get(s * 1e6 + a * 1e3 + k); if (!lk) return null;
+    var main = LEM[lk], root = main[0].root;
+    var similar = root ? byRootAll()[root].filter(function (r) { return main.indexOf(r) < 0; }).sort(function (x, y) { return y.n - x.n; }) : [];
+    return { root: root, main: main.map(view), similar: similar.map(view) };
+  }
+  function setKey(key, on) {
+    for (var i = 0; i < ROWS.length; i++) if (ROWS[i].key === key) { setKnown(ROWS[i], on); break; }
+    saveKnown();
+  }
+
   // ---- chop etish va eksport ---------------------------------------------------------------------------------
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function collect(sura, filter) {
@@ -282,7 +296,7 @@
 
   window.Lugat = {
     load: load, loadMap: loadMap, rows: function () { return ROWS; }, fam: function () { return FAM; }, total: function () { return TOTAL; },
-    known: known, saveKnown: saveKnown, setKnown: setKnown, srs: srs, saveSrs: saveSrs, dueCount: dueCount, newToday: newToday,
+    word: word, setKey: setKey, known: known, saveKnown: saveKnown, setKnown: setKnown, srs: srs, saveSrs: saveSrs, dueCount: dueCount, newToday: newToday,
     grade: grade, shuffle: shuffle, buildQueue: buildQueue, stats: stats, streak: streak, pct: pct, posName: posName, state: state,
     collect: collect, title: title, printNow: printNow, exportXlsx: exportXlsx, saveProgress: saveProgress, openFile: openFile,
     mergeProgress: mergeProgress, reset: reset, suraName: suraName, today: today

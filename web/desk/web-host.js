@@ -254,7 +254,7 @@
     web: true,
     url: function (kind, id, ext) { var f = files[kind + '/' + id]; return f ? f.url : 'data:text/plain,'; },
     ready: function (f) { if (ready) f(); else waiting.push(f); },
-    Version: function () { return '3.0'; },
+    Version: function () { return '3.1'; },
     AudioUrl: function (id, file) {
       if (id === 'words') return 'https://audio.qurancdn.com/wbw/' + file;
       var r = findReciter(id);

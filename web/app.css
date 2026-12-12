@@ -337,3 +337,12 @@ body.theme-kecha .lg-unk { background: rgba(255, 193, 7, .22); }
   #lgprint .lp-sim .lp-ar { font-size: 17px; padding-right: 28px; }
   #lgprint .lp-sim .lp-simtr { padding-left: 22px; }
 }
+
+.lg-strip { margin: 8px 0 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(20,167,160,.08); font-size: 14px; }
+.lg-strip .lg-h { display: block; color: var(--brand); margin-bottom: 4px; }
+.lg-line { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.lg-line input { width: 22px; height: 22px; flex: none; accent-color: var(--brand2); }
+.lg-line .lg-f { font-family: 'QuranFont', serif; direction: rtl; font-size: 24px; min-width: 76px; text-align: right; }
+.lg-line .lg-g { flex: 1; min-width: 0; }
+.lg-line .lg-g small { display: block; color: var(--muted); font-size: 11px; }
+.lg-sim summary { color: var(--brand); padding: 6px 0; }

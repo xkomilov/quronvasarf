@@ -427,9 +427,36 @@
       }).observe(panel, { attributes: true, attributeFilter: ['style'] });
     }
     placeListen();
+    lugatStrip(panel);
     enlargeArabic(panel);
     lockTasrif(panel);
   };
+  // Lug'at strip in the word panel: tick the word as memorised, see the other forms of its root.
+  function lugatStrip(panel) {
+    var old = panel.querySelector('.lg-strip'); if (old) old.remove();
+    var w = RD.lastWord(); if (!w || !QS || !QS.lugatReady) return;
+    QS.lugatReady(function () {
+      var info = QS.lugatWord(w.s, w.a, w.w - 1), again = panel.querySelector('.lg-strip');
+      if (again) again.remove();
+      if (!info) return;
+      var box = el('div', { 'class': 'lg-strip' });
+      function line(r, sub) {
+        var cb = el('input', { type: 'checkbox', 'aria-label': 'Yodlandi' }); cb.checked = r.known;
+        cb.onchange = function () { QS.lugatSet(r.key, cb.checked); };
+        return el('label', { 'class': 'lg-line' + (sub ? ' lg-sub' : '') }, [cb, el('span', { 'class': 'app-ar lg-f', text: r.form }),
+          el('span', { 'class': 'lg-g', text: r.gloss }), el('small', { text: r.pos + ' · ' + r.n + ' marta' })]);
+      }
+      box.appendChild(el('b', { 'class': 'lg-h', text: 'Lug‘at — yodlandi' }));
+      info.main.forEach(function (r) { box.appendChild(line(r, false)); });
+      if (info.similar.length) {
+        var det = el('details', { 'class': 'lg-sim' }, [el('summary', { text: 'O‘xshash shakllar (' + info.similar.length + ')' })]);
+        info.similar.forEach(function (r) { det.appendChild(line(r, true)); });
+        box.appendChild(det);
+      }
+      var h2 = panel.querySelector('h2');
+      if (h2 && h2.nextSibling) panel.insertBefore(box, h2.nextSibling); else panel.appendChild(box);
+    });
+  }
   // Arabic inside the Uzbek explanations is wrapped so it can be shown larger.
   var ARABIC_RUN = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]+(?:[\s‌]+[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]+)*/g;
   var enlarging = false, watched = false;

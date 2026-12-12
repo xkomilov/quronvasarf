@@ -189,7 +189,9 @@
     },
     searchForm: function (word) { if (Q3.searchForm) Q3.searchForm(word); },
     lugatReady: function (cb) { if (Q3.lugatReady) Q3.lugatReady(cb); },
-    lugatState: function (s, a, k) { return Q3.lugatState ? Q3.lugatState(s, a, k) : null; }
+    lugatState: function (s, a, k) { return Q3.lugatState ? Q3.lugatState(s, a, k) : null; },
+    lugatWord: function (s, a, k) { return Q3.lugatWord ? Q3.lugatWord(s, a, k) : null; },
+    lugatSet: function (key, on) { if (Q3.lugatSet) Q3.lugatSet(key, on); }
   };
   // the window's own text: never the frame's title
   window.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement === frame) closeMenus(); }, 0); });

@@ -467,7 +467,7 @@
   };
 
   function aboutDialog() {
-    var v = call('version') || '3.0';
+    var v = call('version') || '3.1';
     dialog('Dastur haqida', [el('div', { 'class': 'about' }, [
       el('p', null, [el('b', { text: 'Qur’on va Sarf' }), ' · Windows · versiya ' + v]),
       el('p', { text: 'Qur’on matnini o‘qish, tarjimasi bilan solishtirish, so‘zlarning sarf (morfologiya) tahlili, tasrif jadvallari, tajvid ranglari va tilovatni tinglash uchun dastur.' }),

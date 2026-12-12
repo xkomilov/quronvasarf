@@ -506,6 +506,21 @@
     return LEM[lk].some(function (r) { return kn[r.key]; }) ? 'known' : 'unknown';
   };
   Q3.lugatReady = function (cb) { loadMap(cb); };
+  // The word clicked in the reader: its dictionary entry and the other forms of the same root (for the analysis panel).
+  var ROOTS = null;
+  function view(r) { return { key: r.key, form: r.form, gloss: r.gloss, pos: posName(r), n: r.n, first: r.sura + ':' + r.aya, known: !!known()[r.key] }; }
+  Q3.lugatWord = function (s, a, k) {
+    if (!CODE) return undefined;
+    var lk = CODE.get(s * 1e6 + a * 1e3 + k); if (!lk) return null;
+    var main = LEM[lk], root = main[0].root;
+    if (!ROOTS) { ROOTS = {}; ROWS.forEach(function (r) { (ROOTS[r.root] = ROOTS[r.root] || []).push(r); }); }
+    var similar = root ? ROOTS[root].filter(function (r) { return main.indexOf(r) < 0; }).sort(function (x, y) { return y.n - x.n; }) : [];
+    return { root: root, main: main.map(view), similar: similar.map(view) };
+  };
+  Q3.lugatSet = function (key, on) {
+    for (var i = 0; i < ROWS.length; i++) if (ROWS[i].key === key) { setKnown(ROWS[i], on); break; }
+    saveKnown();
+  };
   Q3.lugatRepaint = function () {
     try { var w = document.getElementById('page').contentWindow; if (w && w.lugatRepaint) w.lugatRepaint(); } catch (e) {}
   };
