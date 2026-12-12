@@ -8,7 +8,7 @@
     theme: 'samarqand', ar: 40, tr: 17, font: 'QuranFont', layout: 'mixed', quranBlock: false,
     trans: ['uz'], tajweed: true, paging: 'sura', pageSize: 10, names: 'uz', perPage: 40,
     toolbar: true, details: true, player: true, continuous: true, sarfFull: false, sarfLang: 'uz.sarf',
-    tray: false, resume: true, searchW: 440, searchOpen: false, history: []
+    tray: false, ruku: true, resume: true, searchW: 440, searchOpen: false, history: []
   };
   function read(key, fallback) {
     try { var v = JSON.parse(localStorage.getItem(key)); return v === null || v === undefined ? fallback : v; }
@@ -22,6 +22,9 @@
   }
 
   var Q = window.QuranData, SU = Q.Sura, TOTAL = 6236;
+  // Tanzil lists the start of every ruku; one more entry closes the last one, as the other lists have.
+  if (Q.Ruku[Q.Ruku.length - 1][0] !== 115) Q.Ruku.push([115, 1]);
+  var RUKUS = Q.Ruku.length - 2;
   function count(s) { return SU[s][1]; }
   function gid(s, a) { return s > 114 ? TOTAL : SU[s][0] + a - 1; }
   function ref(g) {
@@ -38,13 +41,14 @@
   }
   function bounds(list, i) { return [gid(list[i][0], list[i][1]), gid(list[i + 1][0], list[i + 1][1])]; }
   var PAGING = {
-    sura: 'Sura bo‘yicha', count: 'Oyatlar soni bo‘yicha', hizb: 'Hizb choragi bo‘yicha', juz: 'Juz bo‘yicha', page: 'Mushaf sahifasi bo‘yicha'
+    sura: 'Sura bo‘yicha', count: 'Oyatlar soni bo‘yicha', hizb: 'Hizb choragi bo‘yicha', juz: 'Juz bo‘yicha', ruku: 'Ruku‘lar bo‘yicha', page: 'Mushaf sahifasi bo‘yicha'
   };
   // The page of the reader that holds verse g.
   function range(mode, g, size) {
     var p = ref(g), b, i, total;
     if (mode === 'juz') { i = partOf(Q.Juz, g); b = bounds(Q.Juz, i); total = 30; }
     else if (mode === 'hizb') { i = partOf(Q.HizbQaurter, g); b = bounds(Q.HizbQaurter, i); total = 240; }
+    else if (mode === 'ruku') { i = partOf(Q.Ruku, g); b = bounds(Q.Ruku, i); total = RUKUS; }
     else if (mode === 'page') { i = partOf(Q.Page, g); b = bounds(Q.Page, i); total = 604; }
     else if (mode === 'count') {
       size = Math.max(1, size || 10);
@@ -56,6 +60,12 @@
   function juzOf(g) { return partOf(Q.Juz, g); }
   function quarterOf(g) { return partOf(Q.HizbQaurter, g); }
   function pageOf(g) { return partOf(Q.Page, g); }
+  function rukuOf(g) { return partOf(Q.Ruku, g); }
+  function rukuStart(i) { return gid(Q.Ruku[i][0], Q.Ruku[i][1]); }
+  // the number of the ruku that ends with verse g, or 0
+  function rukuEndingAt(g) { var i = partOf(Q.Ruku, g); return gid(Q.Ruku[i + 1][0], Q.Ruku[i + 1][1]) - 1 === g ? i : 0; }
+  // the number of ruku i inside its own sura
+  function rukuInSura(i) { var s = Q.Ruku[i][0], k = i; while (k > 1 && Q.Ruku[k - 1][0] === s) k--; return i - k + 1; }
   function hizbText(q) { var h = Math.floor((q - 1) / 4) + 1, r = (q - 1) % 4; return h + (r ? ' ' + ['', '¼', '½', '¾'][r] : ''); }
 
   // Sura names: Uzbek (project), Arabic, or the Tanzil transliteration.
@@ -72,6 +82,7 @@
     KEY: KEY, DEFAULTS: DEFAULTS, read: read, write: write, settings: settings,
     save: function (s) { write(KEY, s); },
     TOTAL: TOTAL, count: count, gid: gid, ref: ref, range: range, PAGING: PAGING,
+    RUKUS: RUKUS, rukuOf: rukuOf, rukuStart: rukuStart, rukuEndingAt: rukuEndingAt, rukuInSura: rukuInSura,
     juzOf: juzOf, quarterOf: quarterOf, pageOf: pageOf, hizbText: hizbText, partOf: partOf, bounds: bounds,
     name: name, place: place, order: function (s) { return SU[s][2]; }, rukus: function (s) { return SU[s][3]; },
     sajdas: function () { return Q.Sajda.slice(1); },

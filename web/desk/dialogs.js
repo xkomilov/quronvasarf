@@ -350,13 +350,13 @@
   var FONTS = [['QuranFont', 'Scheherazade (dastur bilan)'], ['KFGQPC Uthman Taha Naskh', 'KFGQPC Uthman Taha Naskh (o‘rnatilgan bo‘lsa)'],
     ['Amiri', 'Amiri (o‘rnatilgan bo‘lsa)'], ['Traditional Arabic', 'Traditional Arabic'], ['Arabic Typesetting', 'Arabic Typesetting'], ['Segoe UI', 'Segoe UI']];
   var LAYOUTS = [['mixed', 'Aralash (oyat va tarjimasi)'], ['quran', 'Faqat Qur’on'], ['trans', 'Faqat tarjima'], ['side', 'Yonma-yon (alohida ustunlar)']];
-  var PAGINGS = [['sura', 'Sura bo‘yicha'], ['count', 'Oyatlar soni bo‘yicha'], ['hizb', 'Hizb choragi bo‘yicha'], ['juz', 'Juz bo‘yicha'], ['page', 'Mushaf sahifasi bo‘yicha']];
+  var PAGINGS = [['sura', 'Sura bo‘yicha'], ['count', 'Oyatlar soni bo‘yicha'], ['hizb', 'Hizb choragi bo‘yicha'], ['juz', 'Juz bo‘yicha'], ['ruku', 'Ruku‘lar bo‘yicha'], ['page', 'Mushaf sahifasi bo‘yicha']];
   var NAMES = [['uz', 'O‘zbekcha'], ['tr', 'Transliteratsiya (Tanzil)'], ['ar', 'Arabcha'], ['both', 'O‘zbekcha va arabcha']];
   function settingsDialog(tab) {
     var o = Q3.options(), tabs = el('div', { 'class': 'tabs' }), pages = {}, body = el('div');
     var f = {
       names: select(NAMES, S.names), perPage: el('input', { type: 'number', min: 5, max: 500, value: S.perPage }),
-      resume: check(S.resume), tray: check(S.tray),
+      resume: check(S.resume), tray: check(S.tray), ruku: check(S.ruku),
       theme: select(themes(), S.theme), font: select(FONTS, S.font), ar: el('input', { type: 'number', min: 20, max: 96, value: S.ar }),
       tr: el('input', { type: 'number', min: 11, max: 34, value: S.tr }), layout: select(LAYOUTS, S.layout), block: check(S.quranBlock),
       paging: select(PAGINGS, S.paging), pageSize: el('input', { type: 'number', min: 1, max: 300, value: S.pageSize }), tajweed: check(S.tajweed),
@@ -371,7 +371,7 @@
       row('Oyna kichraytirilganda', el('label', null, [f.tray, ' bildirishnomalar sohasiga yashirish']))));
     pages['Ko‘rinish'] = el('div', { 'class': 'form' }, [].concat(row('Mavzu', f.theme), row('Arabcha shrift', f.font), row('Arabcha matn o‘lchami (px)', f.ar),
       row('Tarjima o‘lchami (px)', f.tr), row('Joylashuv', f.layout), row('Qur’on matni', el('label', null, [f.block, ' yaxlit matn (faqat Qur’on joylashuvida)'])),
-      row('Sahifalash usuli', f.paging), row('Bir sahifadagi oyatlar', f.pageSize, '«Oyatlar soni bo‘yicha» usulida'), row('So‘z bosilganda', el('label', null, [f.tajweed, ' Tajvid rejimi (o‘chiq bo‘lsa — Tasrif)']))));
+      row('Sahifalash usuli', f.paging), row('Bir sahifadagi oyatlar', f.pageSize, '«Oyatlar soni bo‘yicha» usulida'), row('Ruku‘ belgisi', el('label', null, [f.ruku, ' ruku‘ tugaydigan oyatda «ع» belgisini ko‘rsatish'])), row('So‘z bosilganda', el('label', null, [f.tajweed, ' Tajvid rejimi (o‘chiq bo‘lsa — Tasrif)']))));
     pages.Audio = el('div', { 'class': 'form' }, [].concat(row('Qori', f.reciter), row('Uzluksiz ijro', el('label', null, [f.continuous, ' keyingi oyatga o‘tish'])),
       row('Takrorlash', f.repeat, 'Oyat qatoridagi ↻ shu oyat uchun ustun turadi'), row('Oraliq', f.gap), row('Bismilloh', f.bismillah), row('Ovoz balandligi', f.volume),
       row('Oflayn audio', el('button', { 'class': 'btn small light', text: 'Paketlarni boshqarish…', onclick: packsDialog }))));
@@ -384,8 +384,8 @@
     }
     show(tab || 'Umumiy');
     dialog('Sozlamalar', [tabs, body], [{ label: 'Saqlash', primary: true, run: function () {
-      var reload = f.names.value !== S.names || f.paging.value !== S.paging || Number(f.pageSize.value) !== S.pageSize;
-      S.names = f.names.value; S.perPage = Math.max(5, Number(f.perPage.value) || 40); S.resume = f.resume.checked; S.tray = f.tray.checked;
+      var reload = f.ruku.checked !== S.ruku || f.names.value !== S.names || f.paging.value !== S.paging || Number(f.pageSize.value) !== S.pageSize;
+      S.ruku = f.ruku.checked; S.names = f.names.value; S.perPage = Math.max(5, Number(f.perPage.value) || 40); S.resume = f.resume.checked; S.tray = f.tray.checked;
       S.theme = f.theme.value; S.font = f.font.value; S.ar = Math.max(20, Math.min(96, Number(f.ar.value) || 40)); S.tr = Math.max(11, Math.min(34, Number(f.tr.value) || 17));
       S.layout = f.layout.value; S.quranBlock = f.block.checked; S.paging = f.paging.value; S.pageSize = Math.max(1, Number(f.pageSize.value) || 10);
       var tj = f.tajweed.checked !== S.tajweed; S.tajweed = f.tajweed.checked; S.continuous = f.continuous.checked;
@@ -405,14 +405,23 @@
   }
   function gotoDialog() {
     var t = el('input', { type: 'text', placeholder: 'sura:oyat — masalan 2:255 yoki 36' });
-    dialog('Oyatga o‘tish', [el('div', { 'class': 'form' }, row('Sura va oyat', t, 'Sura raqami yoki «sura:oyat»'))],
+    var r = el('input', { type: 'number', min: 1, max: Desk.RUKUS, placeholder: '1–' + Desk.RUKUS });
+    var cur = Desk.rukuOf(Q3.base());
+    dialog('O‘tish', [el('div', { 'class': 'form' }, [].concat(row('Sura va oyat', t, 'Sura raqami yoki «sura:oyat»'),
+      row('Ruku‘ raqami', r, 'Qur’on bo‘ylab 1–' + Desk.RUKUS + ' (hozir: ' + cur + '). Ruku‘ raqami yozilsa, shu ruku‘ ochiladi.')))],
       [{ label: 'O‘tish', primary: true, run: function () {
+        if (r.value.trim() !== '') {
+          var n = Number(r.value);
+          if (!(n >= 1 && n <= Desk.RUKUS) || n !== Math.floor(n)) { toast('Ruku‘ raqami 1 dan ' + Desk.RUKUS + ' gacha'); return false; }
+          Q3.rukuGo(n); return;
+        }
         var m = t.value.trim().match(/^(\d{1,3})(?:\s*[:.\s]\s*(\d{1,3}))?$/);
         if (!m || m[1] < 1 || m[1] > 114) { toast('Masalan: 2:255'); return false; }
         var s = Number(m[1]), a = Math.min(Desk.count(s), Math.max(1, Number(m[2]) || 1));
         Q3.go(Desk.gid(s, a));
       } }, { label: 'Bekor qilish' }]);
-    t.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.target.closest('.dlg').querySelector('.btn:not(.light)').click(); });
+    [t, r].forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.target.closest('.dlg').querySelector('.btn:not(.light)').click(); }); });
+    t.focus();
   }
 
   function legendDialog() {
@@ -554,6 +563,9 @@
         { label: 'Keyingi hizb choragi', key: 'Ctrl+Alt+→', run: function () { Q3.hizb(1); } },
         { label: 'Oldingi hizb choragi', key: 'Ctrl+Alt+←', run: function () { Q3.hizb(-1); } },
         { sep: true },
+        { label: 'Keyingi ruku‘', key: 'Ctrl+Shift+→', run: function () { Q3.ruku(1); } },
+        { label: 'Oldingi ruku‘', key: 'Ctrl+Shift+←', run: function () { Q3.ruku(-1); } },
+        { sep: true },
         { label: 'Keyingi juz', key: 'Ctrl+.', run: function () { Q3.juz(1); } },
         { label: 'Oldingi juz', key: 'Ctrl+,', run: function () { Q3.juz(-1); } },
         { sep: true },
@@ -629,6 +641,8 @@
   B('Alt+Left', 'Oldingi oyat', function () { Q3.aya(-1); });
   B('Alt+Down', 'Keyingi sahifa', function () { Q3.page(1); });
   B('Alt+Up', 'Oldingi sahifa', function () { Q3.page(-1); });
+  B('Ctrl+Shift+Right', 'Keyingi ruku‘', function () { Q3.ruku(1); });
+  B('Ctrl+Shift+Left', 'Oldingi ruku‘', function () { Q3.ruku(-1); });
   B('Ctrl+Alt+Right', 'Keyingi hizb choragi', function () { Q3.hizb(1); });
   B('Ctrl+Alt+Left', 'Oldingi hizb choragi', function () { Q3.hizb(-1); });
   B('Ctrl+.', 'Keyingi juz', function () { Q3.juz(1); });

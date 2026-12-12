@@ -100,6 +100,7 @@
       case 'juz': return r.index + '-juz';
       case 'hizb': return 'Hizb ' + Desk.hizbText(r.index);
       case 'page': return r.index + '-sahifa';
+      case 'ruku': return r.index + '-ruku‘ · ' + p.s + '. ' + suraName(p.s) + ' ' + p.a + '–' + Desk.ref(r.to - 1).a;
       case 'count': return p.s + '. ' + suraName(p.s) + ' ' + p.a + '–' + Desk.ref(r.to - 1).a;
       default: return p.s + '. ' + suraName(p.s);
     }
@@ -144,6 +145,8 @@
     if (i >= 1 && i <= max) go(Desk.gid(list[i][0], list[i][1]));
   }
   function juz(d) { part(QuranData.Juz, Desk.juzOf, d, 30); }
+  function ruku(d) { part(QuranData.Ruku, Desk.rukuOf, d, Desk.RUKUS); }
+  function rukuGo(n) { n = Math.max(1, Math.min(Desk.RUKUS, Math.floor(n) || 1)); go(Desk.rukuStart(n)); }
   function hizb(d) { part(QuranData.HizbQaurter, Desk.quarterOf, d, 240); }
   function sajda(d) {
     var b = base(), list = Desk.sajdas().map(function (x) { return Desk.gid(x[0], x[1]); }), t = null;
@@ -152,7 +155,7 @@
     if (t === null) toast(d > 0 ? 'Bundan keyin sajda oyati yo‘q' : 'Bundan oldin sajda oyati yo‘q'); else go(t);
   }
   function random() { go(Math.floor(Math.random() * Desk.TOTAL)); }
-  Q3.go = go; Q3.aya = aya; Q3.sura = sura; Q3.page = page; Q3.juz = juz; Q3.hizb = hizb; Q3.sajda = sajda;
+  Q3.go = go; Q3.aya = aya; Q3.sura = sura; Q3.page = page; Q3.juz = juz; Q3.hizb = hizb; Q3.ruku = ruku; Q3.rukuGo = rukuGo; Q3.sajda = sajda;
   Q3.random = random; Q3.history = history; Q3.base = base; Q3.label = label;
   Q3.reader = function () { return R; }; Q3.range = function () { return range; };
 
@@ -267,7 +270,7 @@
       details.innerHTML = '';
       [[null, el('b', { text: p.s + '. ' + Desk.name(p.s, 'uz') })], [null, el('span', { 'class': 'ar', text: QuranData.Sura[p.s][4] })],
         ['Oyatlar soni', Desk.count(p.s)], ['Nozil bo‘lgan joyi', Desk.place(p.s)], ['Nozil bo‘lish tartibi', Desk.order(p.s)],
-        ['Ruku’lar', Desk.rukus(p.s)], ['Juz', j1 === j2 ? j1 : j1 + '–' + j2], ['Sahifa', pg1 === pg2 ? pg1 : pg1 + '–' + pg2],
+        ['Ruku’lar', Desk.rukus(p.s)], ['Joriy ruku‘', Desk.rukuOf(g) + ' (suradagi ' + Desk.rukuInSura(Desk.rukuOf(g)) + '-ruku)'], ['Juz', j1 === j2 ? j1 : j1 + '–' + j2], ['Sahifa', pg1 === pg2 ? pg1 : pg1 + '–' + pg2],
         ['Joriy oyat', p.s + ':' + p.a]].forEach(function (x) {
         details.appendChild(x[0] ? el('span', null, [x[0] + ': ', el('b', { text: String(x[1]) })]) : x[1]);
       });

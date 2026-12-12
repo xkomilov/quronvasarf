@@ -139,6 +139,12 @@
     q.appendChild(document.createTextNode(' '));
     q.appendChild(el('a', { id: 'sign_' + s + '_' + n, 'class': 'ayaSign', href: 'javascript:void(0)', title: s + ':' + n + ' — oyat menyusi',
       text: '﴿' + arabicNumber(n) + '﴾', onclick: ayaMenu.bind(null, s, n) }));
+    var rk = S.ruku ? Desk.rukuEndingAt(g) : 0;
+    if (rk) {
+      q.appendChild(document.createTextNode(' '));
+      q.appendChild(el('span', { 'class': 'rukuSign', title: rk + '-ruku‘ shu oyatda tugaydi (' + s + '-suradagi ' + Desk.rukuInSura(rk) + '-ruku‘)' },
+        ['ع', el('sup', { text: String(Desk.rukuInSura(rk)) })]));
+    }
     var box = el('div', { 'class': 'aya' + (marked(s, n) ? ' marked' : ''), id: s + '_' + n, 'data-g': String(g) }, [q]);
     transList.forEach(function (id) {
       var t = RD.TRANS[id], d = t && t.direction === 'rtl' ? 'rtl' : 'ltr';
