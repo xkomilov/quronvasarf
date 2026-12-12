@@ -253,3 +253,87 @@ body.sarf-open .player { display: none; }
 .aya.fetching .aya-listen::after { content: ''; position: absolute; inset: -6px; border-radius: 50%;
   border: 3px solid transparent; border-top-color: var(--gold); border-right-color: var(--gold); animation: sarf-spin .8s linear infinite; }
 @keyframes hp-sway { 0%, 100% { transform: scale(1) rotate(0); } 25% { transform: scale(1.12) rotate(-8deg); } 75% { transform: scale(1.12) rotate(8deg); } }
+
+/* Lug'at (so'zlarni yodlash) */
+.lg-sum { margin: 4px 0 10px; font-size: 15px; }
+.lg-sum small { display: block; color: var(--muted); }
+.lg-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 4px 0; }
+.lg-bar i { display: block; height: 100%; background: var(--brand2); }
+.lg-actions { display: flex; gap: 8px; margin-bottom: 12px; }
+.lg-actions .btn { flex: 0 0 auto; }
+.lg-actions .lg-main { flex: 1; text-align: left; padding: 12px 14px; font-weight: 600; }
+.lg-actions .lg-main small { display: block; font-weight: 400; opacity: .85; font-size: 12px; margin-top: 2px; }
+.lg-tools { display: grid; gap: 8px; margin-bottom: 10px; }
+.lg-tools select { padding: 11px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-size: 15px; width: 100%; }
+.lg-tools .filter { margin: 0; }
+.lg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lg-list { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.lg-root { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg); border-top: 1px solid var(--line); }
+.lg-list > .lg-root:first-child { border-top: 0; }
+.lg-rootar { font-family: 'QuranFont', serif; direction: rtl; font-size: 26px; color: var(--brand); min-width: 70px; }
+.lg-caret { color: var(--muted); width: 12px; }
+.lg-gl { flex: 1; min-width: 0; }
+.lg-gl small { display: block; color: var(--muted); font-size: 12px; }
+.lg-all { border: 1px solid var(--line); background: var(--card); color: var(--brand); border-radius: 8px; padding: 6px 8px; font-size: 12px; }
+.lg-form { display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 26px; border-top: 1px solid var(--line); }
+.lg-form input[type=checkbox] { width: 22px; height: 22px; flex: none; accent-color: var(--brand2); }
+.lg-form.other { opacity: .72; }
+.lg-ar { font-family: 'QuranFont', serif; direction: rtl; font-size: 26px; min-width: 84px; text-align: right; color: var(--ink); }
+.lg-go { font-size: 12px; text-decoration: none; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.lg-more { color: var(--muted); padding: 8px 12px 8px 26px; font-size: 13px; border-top: 1px solid var(--line); }
+.lg-note { color: var(--muted); font-size: 12px; margin: 10px 2px; }
+.lg-view .bar { position: sticky; top: 0; }
+.lg-stage { text-align: center; padding: 6px 0; }
+.lg-card2 { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 18px 10px; margin: 6px auto 14px; }
+.lg-card2 small { display: block; color: var(--muted); font-size: 11px; letter-spacing: .06em; }
+.lg-big { font-family: 'QuranFont', serif; direction: rtl; font-size: 54px; line-height: 1.7; color: var(--brand); }
+.lg-bigtr { font-size: 24px; font-weight: 600; padding: 14px 0; }
+.lg-ans { margin-bottom: 14px; }
+.lg-meta { display: block; color: var(--muted); margin-top: 4px; }
+.lg-reveal { width: 100%; padding: 14px; font-size: 17px; }
+.lg-grade { display: flex; gap: 10px; }
+.lg-grade .btn { flex: 1; padding: 14px; font-size: 17px; }
+.lg-grade .bad { color: #b03030; }
+.lg-opts { display: grid; gap: 8px; margin-bottom: 8px; }
+.lg-opt { text-align: left; padding: 14px; font-size: 16px; }
+.lg-arbtn { font-family: 'QuranFont', serif; font-size: 28px; display: block; text-align: center; }
+.lg-opt.ok { background: #d6f2dc !important; border-color: #3aa656 !important; color: #12303b; }
+.lg-opt.bad { background: #fadada !important; border-color: #d04444 !important; color: #12303b; }
+.lg-next { width: 100%; padding: 14px; margin-top: 6px; }
+.lg-done { padding: 28px 0; }
+.lg-opt-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 18px; }
+.lg-opt-row select { padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font-size: 15px; }
+.lg-close-sheet { display: block; width: calc(100% - 36px); margin: 10px 18px; padding: 13px; }
+.lg-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.lg-card { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--card); }
+.lg-card b { display: block; font-size: 18px; color: var(--brand); }
+.lg-card small { color: var(--muted); font-size: 12px; }
+.lg-srow { display: grid; grid-template-columns: 110px 1fr 64px; align-items: center; gap: 8px; padding: 4px 2px; font-size: 13px; }
+.lg-srow small { text-align: right; color: var(--muted); }
+.lg-unk { background: rgba(255, 193, 7, .30); border-radius: 4px; box-shadow: 0 1px 0 rgba(200, 140, 0, .6); }
+.lg-kn { background: rgba(58, 166, 86, .20); border-radius: 4px; }
+body.theme-kecha .lg-unk { background: rgba(255, 193, 7, .22); }
+
+#lgprint { display: none; }
+@media print {
+  body.lgprinting > *:not(#lgprint) { display: none !important; }
+  html:has(body.lgprinting) { background: #fff !important; }
+  body.lgprinting { display: block !important; background: #fff !important; }
+  body.lgprinting #lgprint { display: block !important; color: #000; font: 12px sans-serif; }
+  #lgprint h1 { font-size: 18px; margin: 0 0 4px; color: #0f4c81; }
+  #lgprint .lp-sub { color: #555; font-size: 11px; margin: 2px 0 10px; }
+  #lgprint table.lp { width: 100%; border-collapse: collapse; }
+  #lgprint table.lp th { text-align: left; border-bottom: 2px solid #0f4c81; padding: 3px 5px; font-size: 11px; }
+  #lgprint table.lp td { border-bottom: 1px solid #ddd; padding: 2px 5px; vertical-align: middle; }
+  #lgprint tr { page-break-inside: avoid; }
+  #lgprint .lp-sura td { background: #d9f0ee; font-weight: 700; font-size: 13px; padding: 5px; }
+  #lgprint .lp-root td { background: #f1f7f7; padding: 2px 5px; }
+  #lgprint .ar { font-family: 'QuranFont', serif; direction: rtl; }
+  #lgprint .lp-root .ar { font-size: 17px; color: #0f4c81; }
+  #lgprint .lp-ar { font-size: 20px; text-align: right; width: 110px; line-height: 1.5; }
+  #lgprint .lp-box { text-align: center; font-size: 15px; width: 26px; }
+  #lgprint .lp-sim td { color: #444; font-size: 11px; border-bottom: 1px dotted #ddd; }
+  #lgprint .lp-sim .lp-tab { text-align: right; color: #888; padding-right: 2px; }
+  #lgprint .lp-sim .lp-ar { font-size: 17px; padding-right: 28px; }
+  #lgprint .lp-sim .lp-simtr { padding-left: 22px; }
+}

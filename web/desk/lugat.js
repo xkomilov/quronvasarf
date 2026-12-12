@@ -332,20 +332,44 @@
       return true;
     }).sort(function (a, b) {
       return a.sura - b.sura || (a.root === '' ? 1 : b.root === '' ? -1 : (a.root < b.root ? -1 : a.root > b.root ? 1 : 0)) || b.n - a.n;
-    }).map(function (r) { r.done = !!k[r.key]; r.box = cards[r.key] ? cards[r.key][0] : 0; return r; });
+    }).map(function (r) {
+      r.done = !!k[r.key]; r.box = cards[r.key] ? cards[r.key][0] : 0;
+      // o'xshash shakllar: shu o'zakdan hosil bo'lgan boshqa shakllar (yuklamalar guruhida yo'q)
+      r.similar = r.root ? byRootAll()[r.root].filter(function (x) { return x !== r; }).sort(function (x, y) { return y.n - x.n; }) : [];
+      return r;
+    });
+  }
+  var ROOTS = null;
+  function byRootAll() {
+    if (!ROOTS) { ROOTS = {}; ROWS.forEach(function (r) { (ROOTS[r.root] = ROOTS[r.root] || []).push(r); }); }
+    return ROOTS;
   }
   function title(sura, filter) {
     return 'Lug‘at — ' + (sura ? Q3.suraName(sura) + ' surasi (' + sura + ')' : 'hamma suralar') +
       (filter === 'todo' ? ' · yodlanmaganlar' : filter === 'done' ? ' · yodlanganlar' : '');
   }
   function printHtml(rows, head) {
-    var h = ['<h1>' + esc(head) + '</h1><p class="lp-sub">' + rows.length + ' ta so‘z shakli · ' + new Date().toLocaleDateString('uz') + ' · Qur’on va Sarf</p><table class="lp"><thead><tr><th>№</th><th>Shakl</th><th>Tarjima</th><th>Turi</th><th>Soni</th><th>Oyat</th><th>✓</th></tr></thead><tbody>'];
-    var lastS = -1, lastR = null, i = 0;
+    var h = ['<h1>' + esc(head) + '</h1><p class="lp-sub">' + rows.length + ' ta so‘z shakli (o‘xshash shakllar kirintirilgan holda ko‘rsatilgan) · ' + new Date().toLocaleDateString('uz') + ' · Qur’on va Sarf</p><table class="lp"><thead><tr><th>№</th><th>Shakl</th><th>Tarjima</th><th>Turi</th><th>Soni</th><th>Oyat</th><th>✓</th></tr></thead><tbody>'];
+    var lastS = -1, lastR = null, i = 0, group = [];
+    var kn = known();
+    function flush() {
+      // o'xshash shakllar: shu o'zakning guruhdagi so'zlardan boshqa shakllari, tabulyatsiya bilan
+      var seen = {}, mine = {};
+      group.forEach(function (r) { mine[r.key] = 1; });
+      group.forEach(function (r) { r.similar.forEach(function (x) {
+        if (mine[x.key] || seen[x.key]) return; seen[x.key] = 1;
+        h.push('<tr class="lp-sim"><td class="lp-tab">↳</td><td class="ar lp-ar lp-simar">' + esc(x.form) + '</td><td class="lp-simtr">' + esc(x.gloss) + '</td><td>' + esc(posName(x)) + '</td><td>' + x.n + '</td><td>' + x.sura + ':' + x.aya + '</td><td class="lp-box">' + (kn[x.key] ? '☑' : '☐') + '</td></tr>');
+      }); });
+      group = [];
+    }
     rows.forEach(function (r) {
+      if (r.sura !== lastS || r.root !== lastR) flush();
       if (r.sura !== lastS) { h.push('<tr class="lp-sura"><td colspan="7">' + r.sura + '. ' + esc(Q3.suraName(r.sura)) + '</td></tr>'); lastS = r.sura; lastR = null; }
       if (r.root !== lastR) { h.push('<tr class="lp-root"><td colspan="7"><span class="ar">' + esc(r.root ? r.root.split('').join(' ') : 'Harf va olmoshlar') + '</span></td></tr>'); lastR = r.root; }
       h.push('<tr><td>' + (++i) + '</td><td class="ar lp-ar">' + esc(r.form) + '</td><td>' + esc(r.gloss) + '</td><td>' + esc(posName(r)) + '</td><td>' + r.n + '</td><td>' + r.sura + ':' + r.aya + '</td><td class="lp-box">' + (r.done ? '☑' : '☐') + '</td></tr>');
+      group.push(r);
     });
+    flush();
     h.push('</tbody></table><p class="lp-sub">Tarjimalar — sun’iy intellekt yozgan qoralama, mutaxassis tekshirmagan.</p>');
     return h.join('');
   }
@@ -399,7 +423,7 @@
   }
   function colName(i) { return String.fromCharCode(65 + i); }
   function xlsx(rows, sheetTitle) {
-    var heads = ['Sura №', 'Sura', 'O‘zak', 'Shakl', 'Turi', 'Tarjima', 'Uchrash soni', 'Birinchi oyat', 'Yodlandi', 'Quti'];
+    var heads = ['Sura №', 'Sura', 'O‘zak', 'Shakl', 'Turi', 'Tarjima', 'Uchrash soni', 'Birinchi oyat', 'Yodlandi', 'Quti', 'O‘xshash shakllar'];
     function cell(ci, ri, v, style) {
       var ref = colName(ci) + ri;
       if (typeof v === 'number') return '<c r="' + ref + '"' + (style ? ' s="' + style + '"' : '') + '><v>' + v + '</v></c>';
@@ -408,17 +432,17 @@
     var data = ['<row r="1">' + heads.map(function (h, i) { return cell(i, 1, h, 1); }).join('') + '</row>'];
     rows.forEach(function (r, i) {
       var ri = i + 2;
-      data.push('<row r="' + ri + '">' + [r.sura, Q3.suraName(r.sura), r.root, r.form, posName(r), r.gloss, r.n, r.sura + ':' + r.aya, r.done ? 'Ha' : '', r.box || 0].map(function (v, ci) { return cell(ci, ri, v, ci === 3 ? 2 : 0); }).join('') + '</row>');
+      data.push('<row r="' + ri + '">' + [r.sura, Q3.suraName(r.sura), r.root, r.form, posName(r), r.gloss, r.n, r.sura + ':' + r.aya, r.done ? 'Ha' : '', r.box || 0, r.similar.map(function (x) { return x.form + ' — ' + x.gloss + ' (' + x.n + ')'; }).join('; ')].map(function (v, ci) { return cell(ci, ri, v, ci === 3 ? 2 : 0); }).join('') + '</row>');
     });
     var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
-    var widths = [8, 16, 12, 16, 16, 44, 12, 14, 10, 8];
+    var widths = [8, 16, 12, 16, 16, 44, 12, 14, 10, 8, 70];
     return zip([
       ['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
       ['_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
       ['xl/workbook.xml', X + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Lug‘at" sheetId="1" r:id="rId1"/></sheets></workbook>'],
       ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
       ['xl/styles.xml', X + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><sz val="16"/><name val="Traditional Arabic"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9F0EE"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>'],
-      ['xl/worksheets/sheet1.xml', X + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' + data.join('') + '</sheetData><autoFilter ref="A1:J' + (rows.length + 1) + '"/></worksheet>']
+      ['xl/worksheets/sheet1.xml', X + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' + data.join('') + '</sheetData><autoFilter ref="A1:K' + (rows.length + 1) + '"/></worksheet>']
     ]);
   }
   function toBase64(u8) { var s = '', n = 0x8000; for (var i = 0; i < u8.length; i += n) s += String.fromCharCode.apply(null, u8.subarray(i, i + n)); return btoa(s); }

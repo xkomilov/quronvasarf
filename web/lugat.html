@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lug‘at</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+<script src="data/suras.js"></script>
+<script src="lugat-core.js"></script>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="wrap" id="home">
+  <div class="lg-sum" id="sum"></div>
+  <div class="lg-actions" id="actions"></div>
+  <div class="lg-tools">
+    <select id="sura" aria-label="Sura"></select>
+    <div class="lg-two"><select id="sort" aria-label="Tartib"><option value="abc">Alifbo tartibida</option><option value="freq">Ko‘p uchraganlari oldin</option></select>
+    <select id="filter" aria-label="Ko‘rsatish"><option value="all">Hammasi</option><option value="todo">Yodlanmaganlar</option><option value="done">Yodlanganlar</option></select></div>
+    <input id="q" class="filter" type="search" placeholder="Arabcha o‘zak yoki o‘zbekcha tarjima…" autocomplete="off">
+  </div>
+  <div id="list" class="lg-list"></div>
+  <p class="lg-note">Tarjimalar — sun’iy intellekt yozgan qoralama, mutaxassis tekshirmagan. Yodlash maslahati: o‘zakni o‘rganing — bitta o‘zak bilan 5–10 ta so‘z birdan yodlanadi.</p>
+</div>
+
+<div class="lg-view" id="study" style="display:none"></div>
+<div class="lg-view" id="statview" style="display:none"></div>
+
+<script>
+(function () {
+  var A = App, el = A.el, L = Lugat;
+  var bar = document.getElementById('bar');
+  var state = A.load('qs.lugat.ui', { sura: 1, sort: 'abc', filter: 'all' });
+  function saveUi() { A.store('qs.lugat.ui', state); }
+  A.backTo = 'index.html';
+  bar.appendChild(A.iconButton('back', 'Orqaga', function () { location.href = 'index.html'; }));
+  bar.appendChild(el('h1', { text: 'Lug‘at' }));
+  bar.appendChild(A.iconButton('menu', 'Boshqa amallar', function () { menuSheet(); }));
+
+  var sum = document.getElementById('sum'), actions = document.getElementById('actions'), list = document.getElementById('list');
+  var sel = document.getElementById('sura'), sortSel = document.getElementById('sort'), filSel = document.getElementById('filter'), q = document.getElementById('q');
+  var open = {};
+
+  function drawSum() {
+    var st = L.stats();
+    sum.innerHTML = '';
+    sum.appendChild(el('div', { 'class': 'lg-bar' }, [el('i', { style: 'width:' + Math.min(100, st.pct).toFixed(1) + '%' })]));
+    sum.appendChild(el('div', { text: 'Yodlangan: ' + st.words + ' / ' + st.total + ' so‘z shakli' }));
+    sum.appendChild(el('small', { text: 'Qur’on matnining ≈ ' + L.pct(st.pct) + ' qismini tushunasiz' }));
+  }
+  function drawActions() {
+    actions.innerHTML = '';
+    var due = L.dueCount();
+    actions.appendChild(el('button', { 'class': 'btn lg-main', onclick: function () { studyView(Number(sel.value) || 1); } },
+      ['O‘rganish va takrorlash', el('small', { text: due + ' ta takrorlash kutmoqda · bugun yangi: ' + L.newToday() + '/' + L.srs().goal })]));
+    actions.appendChild(el('button', { 'class': 'btn light', onclick: statView }, ['Statistika']));
+  }
+  function fillSura() {
+    var st = L.stats(), cur = sel.value || state.sura;
+    sel.innerHTML = '';
+    for (var s = 1; s <= 114; s++) {
+      var p = st.perSura[s] || { all: 0, got: 0 };
+      sel.appendChild(el('option', { value: s, text: s + '. ' + L.suraName(s) + (p.all ? ' — ' + p.got + '/' + p.all : ' — yangi so‘z yo‘q') }));
+    }
+    sel.value = cur;
+  }
+  function matches(r) {
+    var f = filSel.value, k = L.known()[r.key];
+    if (f === 'todo' && k) return false;
+    if (f === 'done' && !k) return false;
+    var t = q.value.trim().toLowerCase();
+    if (t && r.root.indexOf(t) < 0 && r.form.indexOf(t) < 0 && r.gloss.toLowerCase().indexOf(t) < 0) return false;
+    return true;
+  }
+  function formRow(r, mine) {
+    var cb = el('input', { type: 'checkbox', 'aria-label': 'Yodlandi' }); cb.checked = !!L.known()[r.key];
+    cb.onchange = function () { L.setKnown(r, cb.checked); L.saveKnown(); drawSum(); fillSura(); drawList(true); };
+    return el('div', { 'class': 'lg-form' + (mine ? '' : ' other') }, [
+      cb, el('span', { 'class': 'ar lg-ar', text: r.form }),
+      el('div', { 'class': 'lg-gl' }, [el('b', { text: r.gloss }), el('small', { text: L.posName(r) + ' · ' + r.n + ' marta' + (mine ? '' : ' · birinchi: ' + r.sura + ':' + r.aya) })]),
+      el('a', { 'class': 'lg-go', href: 'read.html?s=' + r.sura + '&a=' + r.aya, title: 'Birinchi uchragan oyat', text: r.sura + ':' + r.aya })]);
+  }
+  function drawList(keep) {
+    var y = window.scrollY;
+    list.innerHTML = '';
+    var s = Number(sel.value), rows = L.rows();
+    var mine = rows.filter(function (r) { return r.sura === s; }), groups = {};
+    mine.forEach(function (r) { (groups[r.root] = groups[r.root] || []).push(r); });
+    var roots = Object.keys(groups);
+    if (!roots.length) list.appendChild(el('div', { 'class': 'empty', text: 'Bu surada oldin uchramagan yangi so‘z yo‘q.' }));
+    function cnt(g) { return g.reduce(function (a, r) { return a + r.n; }, 0); }
+    roots.sort(sortSel.value === 'freq' ? function (a, b) { return cnt(groups[b]) - cnt(groups[a]) || (a < b ? -1 : 1); } : function (a, b) { return a === '' ? 1 : b === '' ? -1 : (a < b ? -1 : a > b ? 1 : 0); });
+    roots.forEach(function (root) {
+      var g = groups[root].slice().sort(function (a, b) { return b.n - a.n; }), vis = g.filter(matches);
+      if (!vis.length) return;
+      var got = g.filter(function (r) { return L.known()[r.key]; }).length, isOpen = !!open[root], all = L.fam()[root] || [];
+      var head = el('div', { 'class': 'lg-root', onclick: function () { open[root] = !open[root]; drawList(true); } }, [
+        el('span', { 'class': 'lg-caret', text: isOpen ? '▾' : '▸' }),
+        el('span', { 'class': 'ar lg-rootar', text: root ? root.split('').join(' ') : 'Harf va olmoshlar' }),
+        el('div', { 'class': 'lg-gl' }, [el('small', { text: g.length + ' ta yangi so‘z' + (all.length > g.length ? ' · o‘zakning jami ' + all.length + ' shakli' : '') + ' · yodlangan: ' + got + '/' + g.length })]),
+        el('button', { 'class': 'lg-all', text: got === g.length ? 'Olib tashlash' : 'Hammasi ✓', onclick: function (e) {
+          e.stopPropagation(); var on = got !== g.length; g.forEach(function (r) { L.setKnown(r, on); }); L.saveKnown(); drawSum(); fillSura(); drawList(true); } })]);
+      list.appendChild(head);
+      if (isOpen) {
+        var forms = rows.filter(function (r) { return r.root === root; });
+        forms.sort(function (a, b) { return (b.sura === s) - (a.sura === s) || b.n - a.n; });
+        forms.forEach(function (r) { list.appendChild(formRow(r, r.sura === s)); });
+      } else {
+        vis.slice(0, 3).forEach(function (r) { list.appendChild(formRow(r, true)); });
+        if (vis.length > 3) list.appendChild(el('div', { 'class': 'lg-more', text: '… yana ' + (vis.length - 3) + ' ta (o‘zakni bosing)', onclick: function () { open[root] = true; drawList(true); } }));
+      }
+    });
+    if (keep) window.scrollTo(0, y);
+  }
+  sel.onchange = function () { state.sura = Number(sel.value); saveUi(); open = {}; drawList(); window.scrollTo(0, 0); };
+  sortSel.onchange = function () { state.sort = sortSel.value; saveUi(); drawList(); };
+  filSel.onchange = function () { state.filter = filSel.value; saveUi(); drawList(); };
+  q.oninput = function () { drawList(); };
+
+  // ---- o'rganish ---------------------------------------------------------------------------------------------
+  function studyView(scopeSura) {
+    var s = L.srs(), view = document.getElementById('study'), q0 = L.buildQueue(scopeSura), queue, idx = 0, done = 0, right = 0, shown = false;
+    queue = q0.due.concat(q0.fresh);
+    document.getElementById('home').style.display = 'none'; view.style.display = 'block'; view.innerHTML = ''; window.scrollTo(0, 0);
+    A.backTo = null; window.appBack = function () { close(); return 'handled'; };
+    var top = el('div', { 'class': 'bar' }, [A.iconButton('back', 'Yopish', function () { close(); }), el('h1', { text: 'O‘rganish' }),
+      A.iconButton('settings', 'Sozlamalar', function () { setupSheet(); })]);
+    var head = el('div', { 'class': 'lg-sum' }), stage = el('div', { 'class': 'lg-stage' });
+    view.appendChild(top); view.appendChild(el('div', { 'class': 'wrap' }, [head, stage]));
+    function close() { view.style.display = 'none'; document.getElementById('home').style.display = 'block'; window.appBack = null; restoreBack(); drawSum(); drawActions(); fillSura(); drawList(true); }
+    function setupSheet() {
+      function opt(label, key, vals) {
+        var se = el('select', { 'aria-label': label }); vals.forEach(function (v) { se.appendChild(el('option', { value: v[0], text: v[1] })); });
+        se.value = s[key]; se.onchange = function () { s[key] = key === 'goal' ? Number(se.value) : se.value; L.saveSrs(); restart(); };
+        return el('div', { 'class': 'lg-opt-row' }, [el('span', { text: label }), se]);
+      }
+      A.sheet('O‘rganish sozlamalari', [
+        opt('Yangi so‘zlar manbai', 'scope', [['sura', Lugat.suraName(scopeSura) + ' surasi'], ['all', 'Hamma sura (ko‘p uchraganlari)']]),
+        opt('Usul', 'mode', [['card', 'Kartochka'], ['test', 'Test (4 variant)']]),
+        opt('Yo‘nalish', 'dir', [['ar', 'Arabcha → o‘zbekcha'], ['uz', 'O‘zbekcha → arabcha']]),
+        opt('Kunlik yangi so‘zlar', 'goal', [[5, '5'], [10, '10'], [20, '20'], [30, '30'], [50, '50']]),
+        el('button', { 'class': 'btn lg-close-sheet', text: 'Tayyor', onclick: A.closeSheets })]);
+    }
+    function restart() { q0 = L.buildQueue(scopeSura); queue = q0.due.concat(q0.fresh); idx = 0; done = 0; right = 0; shown = false; draw(); }
+    function drawHead() {
+      head.innerHTML = '';
+      head.appendChild(el('div', { 'class': 'lg-bar' }, [el('i', { style: 'width:' + (queue.length ? Math.min(100, done * 100 / queue.length).toFixed(1) : 0) + '%' })]));
+      head.appendChild(el('small', { text: 'Takrorlash: ' + q0.due.length + ' · yangi: ' + q0.fresh.length + ' (bugun ' + L.newToday() + '/' + s.goal + ') · javob: ' + done + (done ? ' · to‘g‘ri: ' + Math.round(right * 100 / done) + '%' : '') }));
+    }
+    function answer(row, ok) {
+      L.grade(row, ok); done++; if (ok) right++;
+      if (!ok && queue.indexOf(row, idx + 1) < 0) queue.splice(Math.min(queue.length, idx + 4), 0, row);
+      idx++; shown = false; draw();
+    }
+    function face(row, front) { return front === 'ar' ? el('div', { 'class': 'ar lg-big', text: row.form }) : el('div', { 'class': 'lg-bigtr', text: row.gloss }); }
+    function meta(row) { return el('small', { 'class': 'lg-meta', text: L.posName(row) + ' · Qur’onda ' + row.n + ' marta · o‘zak: ' + row.root.split('').join(' ') }); }
+    function draw() {
+      drawHead(); stage.innerHTML = '';
+      if (idx >= queue.length) {
+        stage.appendChild(el('div', { 'class': 'lg-done' }, [el('h3', { text: queue.length ? 'Mashg‘ulot tugadi!' : 'Hozircha takrorlanadigan so‘z yo‘q' }),
+          el('p', { text: queue.length ? done + ' ta javob, to‘g‘ri: ' + Math.round(right * 100 / Math.max(1, done)) + '%. Navbat kutmoqda: ' + L.dueCount() + ' ta so‘z.' :
+            (L.newToday() >= s.goal ? 'Bugungi yangi so‘zlar rejasi bajarildi (' + s.goal + '). Ertaga davom eting yoki kunlik sonni oshiring.' : 'Bu manbada yangi so‘z qolmadi. Boshqa sura yoki «Hamma sura» ni tanlang.') })]));
+        return;
+      }
+      var row = queue[idx], front = s.dir, fresh = !s.cards[row.key];
+      stage.appendChild(el('div', { 'class': 'lg-card2' }, [el('small', { text: fresh ? 'YANGI SO‘Z' : s.cards[row.key][0] + '-quti' }), face(row, front)]));
+      if (s.mode === 'test') {
+        var pool = L.rows().filter(function (r) { return r !== row && r.pos === row.pos && r.gloss !== row.gloss; });
+        var opts = L.shuffle(L.shuffle(pool).slice(0, 3).concat([row])), wrap = el('div', { 'class': 'lg-opts' }), locked = false;
+        opts.forEach(function (o) {
+          var b = el('button', { 'class': 'btn light lg-opt' }, [front === 'ar' ? el('span', { text: o.gloss }) : el('span', { 'class': 'ar lg-arbtn', text: o.form })]);
+          b.onclick = function () {
+            if (locked) return; locked = true;
+            var ok = o === row; b.classList.add(ok ? 'ok' : 'bad');
+            if (!ok) [].forEach.call(wrap.children, function (x, j) { if (opts[j] === row) x.classList.add('ok'); });
+            stage.appendChild(meta(row));
+            if (ok) setTimeout(function () { if (queue[idx] === row) answer(row, true); }, 650);
+            else stage.appendChild(el('button', { 'class': 'btn lg-next', text: 'Davom etish', onclick: function () { answer(row, false); } }));
+          };
+          wrap.appendChild(b);
+        });
+        stage.appendChild(wrap);
+      } else if (!shown) {
+        stage.appendChild(el('button', { 'class': 'btn lg-reveal', text: 'Javobni ko‘rsatish', onclick: function () { shown = true; draw(); } }));
+      } else {
+        stage.appendChild(el('div', { 'class': 'lg-ans' }, [front === 'ar' ? el('div', { 'class': 'lg-bigtr', text: row.gloss }) : el('div', { 'class': 'ar lg-big', text: row.form }), meta(row)]));
+        stage.appendChild(el('div', { 'class': 'lg-grade' }, [
+          el('button', { 'class': 'btn light bad', text: 'Bilmadim', onclick: function () { answer(row, false); } }),
+          el('button', { 'class': 'btn good', text: 'Bildim', onclick: function () { answer(row, true); } })]));
+      }
+    }
+    draw();
+  }
+  function restoreBack() { A.backTo = 'index.html'; }
+
+  // ---- statistika --------------------------------------------------------------------------------------------
+  function statView() {
+    var view = document.getElementById('statview'), st = L.stats(), k = L.known(), days = L.srs().days;
+    document.getElementById('home').style.display = 'none'; view.style.display = 'block'; view.innerHTML = ''; window.scrollTo(0, 0);
+    window.appBack = function () { close(); return 'handled'; };
+    function close() { view.style.display = 'none'; document.getElementById('home').style.display = 'block'; window.appBack = null; }
+    var rootsDone = 0, rm = {};
+    L.rows().forEach(function (r) { (rm[r.root] = rm[r.root] || []).push(r); });
+    Object.keys(rm).forEach(function (root) { if (root && rm[root].every(function (r) { return k[r.key]; })) rootsDone++; });
+    function card(big, small) { return el('div', { 'class': 'lg-card' }, [el('b', { text: big }), el('small', { text: small })]); }
+    var tbl = el('div', { 'class': 'lg-stat' });
+    for (var s = 1; s <= 114; s++) {
+      var p = st.perSura[s]; if (!p) continue;
+      tbl.appendChild(el('div', { 'class': 'lg-srow' }, [el('span', { text: s + '. ' + L.suraName(s) }),
+        el('div', { 'class': 'lg-bar' }, [el('i', { style: 'width:' + (p.got * 100 / p.all).toFixed(1) + '%' })]), el('small', { text: p.got + ' / ' + p.all })]));
+    }
+    view.appendChild(el('div', { 'class': 'bar' }, [A.iconButton('back', 'Orqaga', close), el('h1', { text: 'Lug‘at statistikasi' })]));
+    view.appendChild(el('div', { 'class': 'wrap' }, [el('div', { 'class': 'lg-cards' }, [
+      card(st.words + ' / ' + st.total, 'yodlangan so‘z shakllari'), card(L.pct(st.pct), 'Qur’on matni tushuniladi'),
+      card(String(rootsDone), 'to‘liq yodlangan o‘zak'), card((days[L.today()] || 0) + ' · ' + L.streak() + ' kun', 'bugungi javoblar · ketma-ket kunlar'),
+      card(String(L.dueCount()), 'takrorlash kutmoqda')]), tbl,
+      el('p', { 'class': 'lg-note', text: 'Matn foizi: yodlangan shakllarning Qur’ondagi uchrash soni jami uchrashga nisbatan. Belgilar shu qurilmada saqlanadi.' })]));
+  }
+
+  // ---- boshqa amallar ----------------------------------------------------------------------------------------
+  function exportSheet(kind) {
+    var sura = el('select', { 'aria-label': 'Sura' }), fil = el('select', { 'aria-label': 'So‘zlar' }, [el('option', { value: 'all', text: 'Hammasi' }), el('option', { value: 'todo', text: 'Faqat yodlanmaganlar' }), el('option', { value: 'done', text: 'Faqat yodlanganlar' })]);
+    var st = L.stats();
+    sura.appendChild(el('option', { value: 0, text: 'Hamma suralar (' + L.rows().length + ' so‘z)' }));
+    for (var s = 1; s <= 114; s++) if (st.perSura[s]) sura.appendChild(el('option', { value: s, text: s + '. ' + L.suraName(s) + ' — ' + st.perSura[s].all + ' ta' }));
+    sura.value = Number(sel.value) || 1;
+    var label = { print: 'Chop etish', pdf: 'PDF ga saqlash', xlsx: 'Excel (.xlsx) ga saqlash' };
+    A.sheet(label[kind], [el('div', { 'class': 'lg-opt-row' }, [el('span', { text: 'Suraning yangi so‘zlari' }), sura]), el('div', { 'class': 'lg-opt-row' }, [el('span', { text: 'Qaysi so‘zlar' }), fil]),
+      el('p', { 'class': 'lg-note', text: kind === 'pdf' ? 'Chop etish oynasida printer o‘rniga «PDF sifatida saqlash» ni tanlang.' : kind === 'xlsx' ? 'Jadval: sura, o‘zak, shakl, turi, tarjima, uchrash soni, birinchi oyat, yodlandi belgisi va quti.' : 'O‘zak bo‘yicha guruhlangan jadval.' }),
+      el('button', { 'class': 'btn lg-close-sheet', text: label[kind], onclick: function () {
+        var rows = L.collect(Number(sura.value), fil.value);
+        if (!rows.length) { A.toast('Tanlangan shartga mos so‘z yo‘q'); return; }
+        var head = L.title(Number(sura.value), fil.value);
+        A.closeSheets();
+        if (kind === 'xlsx') L.exportXlsx(rows, head); else L.printNow(rows, head);
+      } })]);
+  }
+  function menuSheet() {
+    function item(text, run) { return el('button', { 'class': 'item', onclick: function () { A.closeSheets(); run(); } }, [text]); }
+    A.sheet('Lug‘at', [
+      item('Chop etish…', function () { exportSheet('print'); }),
+      item('PDF sifatida saqlash…', function () { exportSheet('pdf'); }),
+      item('Excel (.xlsx) ga eksport qilish…', function () { exportSheet('xlsx'); }),
+      item('Jarayonni faylga saqlash…', function () { L.saveProgress(); }),
+      item('Jarayonni fayldan yuklash…', function () {
+        L.openFile(function (text) {
+          var n = L.mergeProgress(text);
+          if (n < 0) A.toast('Bu Lug‘at jarayoni fayli emas'); else { A.toast('Yuklandi: ' + n + ' ta yangi yodlangan so‘z qo‘shildi'); drawSum(); fillSura(); drawList(true); drawActions(); }
+        });
+      }),
+      item('Belgilarni nolga tushirish…', function () {
+        A.sheet('Barcha yodlangan belgilar o‘chiriladi', [el('button', { 'class': 'btn lg-close-sheet', text: 'Ha, nolga tushirish', onclick: function () { L.reset(); A.closeSheets(); A.toast('Belgilar va takrorlash o‘chirildi'); drawSum(); fillSura(); drawList(true); drawActions(); } }),
+          el('button', { 'class': 'btn light lg-close-sheet', text: 'Bekor qilish', onclick: A.closeSheets })]);
+      })]);
+  }
+
+  sel.value = state.sura; sortSel.value = state.sort; filSel.value = state.filter;
+  list.appendChild(el('div', { 'class': 'empty', text: 'Yuklanmoqda…' }));
+  L.load(function () { fillSura(); sel.value = state.sura; drawSum(); drawActions(); drawList(); });
+})();
+</script>
+</body>
+</html>

@@ -210,4 +210,8 @@ button, select, input { font: inherit; color: inherit; }
   #lgprint .lp-root .ar { font-size: 17px; color: #0f4c81; }
   #lgprint .lp-ar { font-size: 20px; text-align: right; width: 110px; line-height: 1.5; }
   #lgprint .lp-box { text-align: center; font-size: 15px; width: 26px; }
+  #lgprint .lp-sim td { color: #444; font-size: 11px; border-bottom: 1px dotted #ddd; }
+  #lgprint .lp-sim .lp-tab { text-align: right; color: #888; padding-right: 2px; }
+  #lgprint .lp-sim .lp-ar { font-size: 17px; padding-right: 28px; }
+  #lgprint .lp-sim .lp-simtr { padding-left: 22px; }
 }
