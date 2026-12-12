@@ -309,6 +309,14 @@
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
       return true;
     },
+    SaveBase64: function (name, b64) {
+      var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([u], { type: /\.xlsx$/i.test(name) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/octet-stream' }));
+      a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      return true;
+    },
     // the browser cannot open a file at once: these take a function that gets the result
     OpenTextAsync: function (accept, done) { pick(accept, function (f) { readBytes(f, function (b) { done(b ? decode(b) : null); }); }); },
     ImportTranslationAsync: function (done) { pick('.txt,.zip', function (f) { importTranslation(f, done); }); },

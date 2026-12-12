@@ -152,6 +152,7 @@
     box.appendChild(el('p', { 'class': 'lg-note', text: 'Tarjimalar — sun’iy intellekt yozgan qoralama, mutaxassis tekshirmagan. Yodlash maslahati: o‘zakni o‘rganing — bitta o‘zak bilan 5–10 ta so‘z birdan yodlanadi.' }));
 
     d = Q3.dialog('Lug‘at — Qur’on so‘zlarini yodlash', [box], [
+      { label: 'O‘rganish / takrorlash', run: function () { var n = Number(sel.value) || state.sura; d.close(); study(n); return false; } },
       { label: 'Statistika', run: function () { statsDialog(); return false; } },
       { label: 'Yopish', primary: true }], true);
     sel.value = state.sura; sortSel.value = state.sort; filSel.value = state.filter;
@@ -161,7 +162,7 @@
   function statsDialog() {
     load(function () {
       var st = stats(), k = known(), body = [];
-      var days = {}; Object.keys(k).forEach(function (key) { var t = new Date(k[key]); var ds = t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); days[ds] = (days[ds] || 0) + 1; });
+      var days = {}, sd = srs().days; Object.keys(sd).forEach(function (ds) { days[ds] = sd[ds]; });
       var streak = 0, t = new Date(); if (!days[t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate()]) t.setDate(t.getDate() - 1);
       while (days[t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate()]) { streak++; t.setDate(t.getDate() - 1); }
       var rootsDone = 0, rm = byRoot(ROWS);
@@ -171,7 +172,8 @@
         card(st.words + ' / ' + st.total, 'yodlangan so‘z shakllari'),
         card(pct(st.pct), 'Qur’on matni tushuniladi'),
         card(String(rootsDone), 'to‘liq yodlangan o‘zak'),
-        card((days[tk] || 0) + ' · ' + streak + ' kun', 'bugun · ketma-ket kunlar')]));
+        card((days[tk] || 0) + ' · ' + streak + ' kun', 'bugungi javoblar · ketma-ket kunlar'),
+        card(String(dueCount()), 'takrorlash kutmoqda')]));
       var tbl = el('div', { 'class': 'list lg-stat' });
       for (var s = 1; s <= 114; s++) {
         var p = st.perSura[s]; if (!p) continue;
@@ -182,11 +184,272 @@
       body.push(tbl);
       body.push(el('p', { 'class': 'lg-note', text: 'Matn foizi: yodlangan shakllarning Qur’ondagi uchrash soni jami uchrashga nisbatan. Belgilar shu kompyuterda saqlanadi.' }));
       Q3.dialog('Lug‘at statistikasi', body, [
-        { label: 'Belgilarni nolga tushirish', run: function () { if (!confirm('Barcha yodlangan belgilar o‘chiriladi. Davom etasizmi?')) return false; KNOWN = {}; saveKnown(); toast('Belgilar o‘chirildi'); } },
+        { label: 'Belgilarni nolga tushirish', run: function () { if (!confirm('Barcha yodlangan belgilar o‘chiriladi. Davom etasizmi?')) return false; KNOWN = {}; saveKnown(); SRS = { cards: {}, days: {}, goal: srs().goal }; saveSrs(); toast('Belgilar va takrorlash o‘chirildi'); } },
         { label: 'Yopish', primary: true }], true);
     });
   }
   function card(big, small) { return el('div', { 'class': 'lg-card' }, [el('b', { text: big }), el('small', { text: small })]); }
+
+  // ---- o'rganish: kartochka va test, oraliq takrorlash (Leitner: 5 quti) ----------------------------------------
+  var SKEY = 'qs.lugat.srs', SRS = null;
+  var DAY = 86400000, GAP = [0, 0, 1, 3, 7, 14, 30];        // quti -> keyingi takrorlashgacha kunlar
+  function today() { var t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
+  function srs() {
+    if (!SRS) {
+      try { SRS = JSON.parse(localStorage.getItem(SKEY)); } catch (e) {}
+      if (!SRS || typeof SRS !== 'object') SRS = {};
+      SRS.cards = SRS.cards || {}; SRS.days = SRS.days || {}; SRS.goal = SRS.goal || 10;
+      SRS.scope = SRS.scope || 'sura'; SRS.mode = SRS.mode || 'card'; SRS.dir = SRS.dir || 'ar';
+    }
+    return SRS;
+  }
+  function saveSrs() { try { localStorage.setItem(SKEY, JSON.stringify(srs())); } catch (e) {} }
+  function dueCount() { var n = Date.now(), c = srs().cards, k = 0; for (var id in c) if (c[id][1] <= n) k++; return k; }
+  function newToday() { var s = srs(); return s.nd === today() ? s.nn || 0 : 0; }
+  // javob: to'g'ri bo'lsa quti oshadi (6-qutidan keyin - "yodlandi"), noto'g'ri bo'lsa 1-qutiga qaytadi
+  function grade(row, right) {
+    var s = srs(), c = s.cards[row.key] || [0, 0, 0], fresh = !s.cards[row.key];
+    if (fresh) { s.nd = today(); s.nn = newToday() + 1; }
+    if (right) { c[0] = Math.min(6, Math.max(c[0], 1) + 1); c[1] = Date.now() + GAP[c[0]] * DAY; if (c[0] >= 6) setKnown(row, true); }
+    else { c[0] = 1; c[1] = Date.now() + 10 * 60000; setKnown(row, false); }
+    c[2] = Date.now(); s.cards[row.key] = c;
+    s.days[today()] = (s.days[today()] || 0) + 1;
+    saveSrs(); saveKnown();
+  }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function buildQueue(scopeSura) {
+    var s = srs(), now = Date.now(), k = known(), byKey = {};
+    ROWS.forEach(function (r) { byKey[r.key] = r; });
+    var due = Object.keys(s.cards).filter(function (id) { return s.cards[id][1] <= now && byKey[id]; })
+      .sort(function (a, b) { return s.cards[a][1] - s.cards[b][1]; }).map(function (id) { return byKey[id]; });
+    var left = Math.max(0, s.goal - newToday());
+    var pool = ROWS.filter(function (r) { return !s.cards[r.key] && !k[r.key] && (s.scope === 'all' || r.sura === scopeSura); })
+      .sort(function (a, b) { return b.n - a.n; });
+    return { due: due, fresh: pool.slice(0, left), poolSize: pool.length };
+  }
+
+  function study(scopeSura) {
+    load(function () {
+      var s = srs(), body = el('div', { 'class': 'lg-study' }), d, q = buildQueue(scopeSura), queue, idx = 0, done = 0, right = 0, finished = false, shown = false, onKey;
+      queue = q.due.concat(q.fresh);
+
+      var setup = el('div', { 'class': 'lg-tools' });
+      function opt(label, key, vals) {
+        var sel = el('select', { title: label }); vals.forEach(function (v) { sel.appendChild(el('option', { value: v[0], text: v[1] })); });
+        sel.value = s[key]; sel.onchange = function () { s[key] = key === 'goal' ? Number(sel.value) : sel.value; saveSrs(); restart(); };
+        return sel;
+      }
+      setup.appendChild(opt('Yangi so‘zlar manbai', 'scope', [['sura', 'Yangi so‘zlar: ' + Q3.suraName(scopeSura) + ' surasi'], ['all', 'Yangi so‘zlar: hamma sura (ko‘p uchraganlari)']]));
+      setup.appendChild(opt('Usul', 'mode', [['card', 'Kartochka'], ['test', 'Test (4 variant)']]));
+      setup.appendChild(opt('Yo‘nalish', 'dir', [['ar', 'Arabcha → o‘zbekcha'], ['uz', 'O‘zbekcha → arabcha']]));
+      setup.appendChild(opt('Kunlik yangi so‘zlar', 'goal', [[5, 'Kuniga 5 yangi'], [10, 'Kuniga 10 yangi'], [20, 'Kuniga 20 yangi'], [30, 'Kuniga 30 yangi'], [50, 'Kuniga 50 yangi']]));
+      var head = el('div', { 'class': 'lg-sum' }), stage = el('div', { 'class': 'lg-stage' });
+      body.appendChild(setup); body.appendChild(head); body.appendChild(stage);
+
+      function restart() { q = buildQueue(scopeSura); queue = q.due.concat(q.fresh); idx = 0; done = 0; right = 0; finished = false; shown = false; draw(); }
+      function drawHead() {
+        head.innerHTML = '';
+        var total = queue.length;
+        head.appendChild(el('div', { 'class': 'lg-bar' }, [el('i', { style: 'width:' + (total ? Math.min(100, done * 100 / total).toFixed(1) : 0) + '%' })]));
+        head.appendChild(el('div', { text: 'Takrorlash: ' + q.due.length + ' · yangi: ' + q.fresh.length + ' (bugun ' + newToday() + '/' + s.goal + ') · javob berilgan: ' + done + (done ? ' · to‘g‘ri: ' + Math.round(right * 100 / done) + '%' : '') }));
+      }
+      function answer(row, ok) {
+        grade(row, ok); done++; if (ok) right++;
+        if (!ok && queue.indexOf(row, idx + 1) < 0) queue.splice(Math.min(queue.length, idx + 4), 0, row);   // xato so'z shu mashg'ulotda yana so'raladi
+        idx++; shown = false; draw();
+      }
+      function face(row, front) {
+        if (front === 'ar') return el('div', { 'class': 'ar lg-big', text: row.form });
+        return el('div', { 'class': 'lg-bigtr', text: row.gloss });
+      }
+      function meta(row) { return el('small', { 'class': 'lg-meta', text: posName(row) + ' · Qur’onda ' + row.n + ' marta · o‘zak: ' + row.root.split('').join(' ') }); }
+      function draw() {
+        drawHead(); stage.innerHTML = '';
+        if (idx >= queue.length) {
+          finished = true;
+          stage.appendChild(el('div', { 'class': 'lg-done' }, [el('h3', { text: queue.length ? 'Mashg‘ulot tugadi!' : 'Hozircha takrorlanadigan so‘z yo‘q' }),
+            el('p', { text: queue.length ? done + ' ta javob, to‘g‘ri: ' + Math.round(right * 100 / Math.max(1, done)) + '%. Keyingi takrorlash: ' + dueCount() + ' ta so‘z navbat kutmoqda.' : (newToday() >= s.goal ? 'Bugungi yangi so‘zlar rejasi bajarildi (' + s.goal + '). Ertaga davom eting yoki kunlik sonni oshiring.' : 'Bu manbada yangi so‘z qolmadi. Boshqa sura yoki «hamma sura» ni tanlang.') })]));
+          return;
+        }
+        finished = false;
+        var row = queue[idx], front = s.dir;
+        var fresh = !s.cards[row.key];
+        stage.appendChild(el('div', { 'class': 'lg-card2' }, [el('small', { text: fresh ? 'YANGI SO‘Z' : s.cards[row.key][0] + '-quti' }), face(row, front)]));
+        if (s.mode === 'test') {
+          var pool = ROWS.filter(function (r) { return r !== row && r.pos === row.pos && r.gloss !== row.gloss; });
+          var opts = shuffle(shuffle(pool).slice(0, 3).concat([row]));
+          var wrap = el('div', { 'class': 'lg-opts' }), locked = false;
+          opts.forEach(function (o, i) {
+            var b = el('button', { 'class': 'btn light lg-opt' }, [el('span', { 'class': 'lg-n', text: String(i + 1) }), front === 'ar' ? el('span', { text: o.gloss }) : el('span', { 'class': 'ar lg-arbtn', text: o.form })]);
+            b.onclick = function () {
+              if (locked) return; locked = true;
+              var ok = o === row; b.classList.add(ok ? 'ok' : 'bad');
+              if (!ok) [].forEach.call(wrap.children, function (x, j) { if (opts[j] === row) x.classList.add('ok'); });
+              stage.appendChild(meta(row));
+              if (ok) setTimeout(function () { if (queue[idx] === row) answer(row, true); }, 650);
+              else stage.appendChild(el('button', { 'class': 'btn lg-next', text: 'Davom etish', onclick: function () { answer(row, false); } }));
+            };
+            wrap.appendChild(b);
+          });
+          stage.appendChild(wrap);
+        } else if (!shown) {
+          stage.appendChild(el('button', { 'class': 'btn lg-reveal', text: 'Javobni ko‘rsatish (Probel)', onclick: function () { shown = true; draw(); } }));
+        } else {
+          stage.appendChild(el('div', { 'class': 'lg-ans' }, [front === 'ar' ? el('div', { 'class': 'lg-bigtr', text: row.gloss }) : el('div', { 'class': 'ar lg-big', text: row.form }), meta(row)]));
+          stage.appendChild(el('div', { 'class': 'lg-grade' }, [
+            el('button', { 'class': 'btn light bad', text: 'Bilmadim (1)', onclick: function () { answer(row, false); } }),
+            el('button', { 'class': 'btn good', text: 'Bildim (2)', onclick: function () { answer(row, true); } })]));
+        }
+      }
+      onKey = function (e) {
+        if (finished || !d || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName)) return;
+        var row = queue[idx]; if (!row) return;
+        if (s.mode === 'test') {
+          var n = Number(e.key), bs = stage.querySelectorAll('.lg-opt');
+          if (n >= 1 && n <= bs.length) { bs[n - 1].click(); e.preventDefault(); }
+          else if (e.key === 'Enter' || e.key === ' ') { var nx = stage.querySelector('.lg-next'); if (nx) { nx.click(); e.preventDefault(); } }
+        } else if (!shown) { if (e.key === ' ' || e.key === 'Enter') { shown = true; draw(); e.preventDefault(); } }
+        else if (e.key === '1') { answer(row, false); e.preventDefault(); }
+        else if (e.key === '2' || e.key === ' ' || e.key === 'Enter') { answer(row, true); e.preventDefault(); }
+      };
+      window.addEventListener('keydown', onKey);
+      d = Q3.dialog('Lug‘at — o‘rganish', [body], [{ label: 'Yopish', primary: true }], true);
+      d.onclose = function () { window.removeEventListener('keydown', onKey); };
+      draw();
+    });
+  }
+  Q3.lugatStudy = function () { study(state.sura); };
+
+  // ---- chop etish, PDF, Excel -----------------------------------------------------------------------------
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // tanlangan suradagi (0 - hamma sura) yangi so'zlar: sura, o'zak (alifbo), uchrash soni bo'yicha
+  function collect(sura, filter) {
+    var k = known(), cards = srs().cards;
+    return ROWS.filter(function (r) {
+      if (sura && r.sura !== sura) return false;
+      if (filter === 'todo' && k[r.key]) return false;
+      if (filter === 'done' && !k[r.key]) return false;
+      return true;
+    }).sort(function (a, b) {
+      return a.sura - b.sura || (a.root === '' ? 1 : b.root === '' ? -1 : (a.root < b.root ? -1 : a.root > b.root ? 1 : 0)) || b.n - a.n;
+    }).map(function (r) { r.done = !!k[r.key]; r.box = cards[r.key] ? cards[r.key][0] : 0; return r; });
+  }
+  function title(sura, filter) {
+    return 'Lug‘at — ' + (sura ? Q3.suraName(sura) + ' surasi (' + sura + ')' : 'hamma suralar') +
+      (filter === 'todo' ? ' · yodlanmaganlar' : filter === 'done' ? ' · yodlanganlar' : '');
+  }
+  function printHtml(rows, head) {
+    var h = ['<h1>' + esc(head) + '</h1><p class="lp-sub">' + rows.length + ' ta so‘z shakli · ' + new Date().toLocaleDateString('uz') + ' · Qur’on va Sarf</p><table class="lp"><thead><tr><th>№</th><th>Shakl</th><th>Tarjima</th><th>Turi</th><th>Soni</th><th>Oyat</th><th>✓</th></tr></thead><tbody>'];
+    var lastS = -1, lastR = null, i = 0;
+    rows.forEach(function (r) {
+      if (r.sura !== lastS) { h.push('<tr class="lp-sura"><td colspan="7">' + r.sura + '. ' + esc(Q3.suraName(r.sura)) + '</td></tr>'); lastS = r.sura; lastR = null; }
+      if (r.root !== lastR) { h.push('<tr class="lp-root"><td colspan="7"><span class="ar">' + esc(r.root ? r.root.split('').join(' ') : 'Harf va olmoshlar') + '</span></td></tr>'); lastR = r.root; }
+      h.push('<tr><td>' + (++i) + '</td><td class="ar lp-ar">' + esc(r.form) + '</td><td>' + esc(r.gloss) + '</td><td>' + esc(posName(r)) + '</td><td>' + r.n + '</td><td>' + r.sura + ':' + r.aya + '</td><td class="lp-box">' + (r.done ? '☑' : '☐') + '</td></tr>');
+    });
+    h.push('</tbody></table><p class="lp-sub">Tarjimalar — sun’iy intellekt yozgan qoralama, mutaxassis tekshirmagan.</p>');
+    return h.join('');
+  }
+  // sahifaning o'zida vaqtincha qo'yiladi: chop etishda faqat shu ko'rinadi
+  function printNow(rows, head, toPdf) {
+    var old = document.getElementById('lgprint'); if (old) old.remove();
+    var box = el('div', { id: 'lgprint' }); box.innerHTML = printHtml(rows, head);
+    document.body.appendChild(box); document.body.classList.add('lgprinting');
+    function cleanup() { document.body.classList.remove('lgprinting'); box.remove(); window.removeEventListener('afterprint', cleanup); }
+    if (toPdf && Q3.host && !Q3.webHost) {
+      var name = head.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').slice(0, 80) + '.pdf', path = '';
+      try { path = Q3.host.AskPdf(name) || ''; } catch (e) { path = ''; }
+      if (!path) { cleanup(); return; }
+      Q3.host.StartPdf(path); toast('PDF tayyorlanmoqda…');
+      var tries = 0, t = setInterval(function () {
+        var st = ''; try { st = Q3.host.PdfState(); } catch (e) { st = 'error'; }
+        if (st === 'wait' && ++tries < 300) return;
+        clearInterval(t); cleanup(); toast(st === 'ok' ? 'PDF saqlandi' : 'PDF saqlab bo‘lmadi');
+      }, 300);
+      return;
+    }
+    window.addEventListener('afterprint', cleanup);
+    if (toPdf) toast('Chop etish oynasida «PDF sifatida saqlash» ni tanlang');
+    setTimeout(function () { try { window.print(); } catch (e) { cleanup(); toast('Chop etib bo‘lmadi'); } }, 150);
+  }
+
+  // .xlsx: oddiy ZIP (siqmasdan) + inline satrlar
+  var CRC = null;
+  function crc32(b) {
+    if (!CRC) { CRC = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; } }
+    var x = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) x = CRC[(x ^ b[i]) & 255] ^ (x >>> 8);
+    return (x ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zip(files) {
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0, now = new Date();
+    var time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    function u16(v) { return [v & 255, (v >> 8) & 255]; } function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+    files.forEach(function (f) {
+      var name = enc.encode(f[0]), data = enc.encode(f[1]), crc = crc32(data);
+      var local = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(time), u16(date), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0));
+      parts.push(new Uint8Array(local), name, data);
+      central.push([].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(time), u16(date), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset)), name);
+      offset += local.length + name.length + data.length;
+    });
+    var cdStart = offset, cdSize = 0;
+    central.forEach(function (c) { var a = c.length !== undefined && c instanceof Uint8Array ? c : new Uint8Array(c); parts.push(a); cdSize += a.length; });
+    parts.push(new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cdSize), u32(cdStart), u16(0))));
+    var len = 0; parts.forEach(function (p) { len += p.length; });
+    var out = new Uint8Array(len), at = 0; parts.forEach(function (p) { out.set(p, at); at += p.length; });
+    return out;
+  }
+  function colName(i) { return String.fromCharCode(65 + i); }
+  function xlsx(rows, sheetTitle) {
+    var heads = ['Sura №', 'Sura', 'O‘zak', 'Shakl', 'Turi', 'Tarjima', 'Uchrash soni', 'Birinchi oyat', 'Yodlandi', 'Quti'];
+    function cell(ci, ri, v, style) {
+      var ref = colName(ci) + ri;
+      if (typeof v === 'number') return '<c r="' + ref + '"' + (style ? ' s="' + style + '"' : '') + '><v>' + v + '</v></c>';
+      return '<c r="' + ref + '" t="inlineStr"' + (style ? ' s="' + style + '"' : '') + '><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
+    }
+    var data = ['<row r="1">' + heads.map(function (h, i) { return cell(i, 1, h, 1); }).join('') + '</row>'];
+    rows.forEach(function (r, i) {
+      var ri = i + 2;
+      data.push('<row r="' + ri + '">' + [r.sura, Q3.suraName(r.sura), r.root, r.form, posName(r), r.gloss, r.n, r.sura + ':' + r.aya, r.done ? 'Ha' : '', r.box || 0].map(function (v, ci) { return cell(ci, ri, v, ci === 3 ? 2 : 0); }).join('') + '</row>');
+    });
+    var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    var widths = [8, 16, 12, 16, 16, 44, 12, 14, 10, 8];
+    return zip([
+      ['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ['_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', X + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Lug‘at" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', X + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><sz val="16"/><name val="Traditional Arabic"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9F0EE"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>'],
+      ['xl/worksheets/sheet1.xml', X + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' + data.join('') + '</sheetData><autoFilter ref="A1:J' + (rows.length + 1) + '"/></worksheet>']
+    ]);
+  }
+  function toBase64(u8) { var s = '', n = 0x8000; for (var i = 0; i < u8.length; i += n) s += String.fromCharCode.apply(null, u8.subarray(i, i + n)); return btoa(s); }
+
+  function exportDialog(kind) {
+    load(function () {
+      var sura = el('select'), fil = el('select', null, [el('option', { value: 'all', text: 'Hammasi' }), el('option', { value: 'todo', text: 'Faqat yodlanmaganlar' }), el('option', { value: 'done', text: 'Faqat yodlanganlar' })]);
+      sura.appendChild(el('option', { value: 0, text: 'Hamma suralar (' + ROWS.length + ' so‘z)' }));
+      var st = stats();
+      for (var s = 1; s <= 114; s++) if (st.perSura[s]) sura.appendChild(el('option', { value: s, text: s + '. ' + Q3.suraName(s) + ' — ' + st.perSura[s].all + ' ta yangi so‘z' }));
+      sura.value = state.sura;
+      var names = { print: 'Lug‘atni chop etish', pdf: 'Lug‘atni PDF ga saqlash', xlsx: 'Lug‘atni Excel (.xlsx) ga eksport qilish' };
+      var label = { print: 'Chop etish', pdf: 'PDF saqlash', xlsx: 'Excel saqlash' };
+      Q3.dialog(names[kind], [el('div', { 'class': 'form' }, [el('label', { text: 'Qaysi suraning yangi so‘zlari' }), sura, el('label', { text: 'Qaysi so‘zlar' }), fil,
+        el('p', { 'class': 'lg-note', text: kind === 'xlsx' ? 'Jadval: sura, o‘zak, shakl, turi, tarjima, uchrash soni, birinchi oyat, yodlandi belgisi va quti.' : 'O‘zak bo‘yicha guruhlangan jadval: shakl, tarjima, turi, uchrash soni, oyat va yodlandi belgisi.' + (Q3.webHost && kind === 'pdf' ? ' Brauzerda chop etish oynasidan «PDF sifatida saqlash» ni tanlang.' : '') })])],
+      [{ label: label[kind], primary: true, run: function () {
+        var rows = collect(Number(sura.value), fil.value);
+        if (!rows.length) { toast('Tanlangan shartga mos so‘z yo‘q'); return false; }
+        var head = title(Number(sura.value), fil.value);
+        if (kind === 'xlsx') {
+          if (!Q3.host) { toast('Faqat dasturning o‘zida ishlaydi'); return; }
+          var ok = Q3.host.SaveBase64(head.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').slice(0, 80) + '.xlsx', toBase64(xlsx(rows)), 'Excel jadvali (*.xlsx)|*.xlsx');
+          if (ok) toast('Excel fayli saqlandi: ' + rows.length + ' qator');
+        } else setTimeout(function () { printNow(rows, head, kind === 'pdf'); }, 50);
+      } }, { label: 'Bekor qilish' }]);
+    });
+  }
+  Q3.lugatPrint = function () { exportDialog('print'); };
+  Q3.lugatPdf = function () { exportDialog('pdf'); };
+  Q3.lugatXlsx = function () { exportDialog('xlsx'); };
+  Q3.lugatStats = statsDialog;
 
   Q3.lugat = lugat;
 })();

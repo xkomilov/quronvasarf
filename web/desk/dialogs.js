@@ -629,6 +629,14 @@
             : [{ label: 'Bo‘sh', disabled: true }] };
         }));
       } },
+      { label: 'Lug‘at', items: [
+        { label: 'Lug‘atni ochish…', key: 'Ctrl+L', run: function () { Q3.lugat(); } },
+        { label: 'O‘rganish va takrorlash (kartochka, test)…', key: 'Ctrl+Shift+L', run: function () { Q3.lugatStudy(); } },
+        { label: 'Statistika…', run: function () { Q3.lugatStats(); } },
+        { sep: true },
+        { label: 'Chop etish…', run: function () { Q3.lugatPrint(); } },
+        { label: 'PDF sifatida saqlash…', run: function () { Q3.lugatPdf(); } },
+        { label: 'Excel (.xlsx) ga eksport qilish…', run: function () { Q3.lugatXlsx(); } }] },
       { label: 'Vositalar', items: [
         { label: 'Qo‘shish', items: [
           { label: 'Tarjima…', run: function () { importTranslation(); } },
@@ -639,7 +647,6 @@
           { label: 'Qori (tilovat)…', run: reciterDialog }] },
         { label: 'Sarf tahlili tili…', run: sarfLanguageDialog },
         { label: 'Qidiruv', key: 'Ctrl+F', run: Q3.searchFocus },
-        { label: 'Lug‘at (so‘zlarni yodlash)…', key: 'Ctrl+L', run: Q3.lugat },
         { label: 'Oflayn audio…', run: packsDialog },
         { sep: true },
         { label: 'Sozlamalar…', run: function () { settingsDialog(); } }] },
@@ -648,7 +655,7 @@
         { label: 'Dastur haqida…', run: aboutDialog }] }
     ];
     Q3.setMenus(menus);
-    var mn = { F: 0, K: 1, O: 2, A: 3, X: 4, V: 5, D: 6 };
+    var mn = { F: 0, K: 1, O: 2, A: 3, X: 4, L: 5, V: 6, D: 7 };
     Q3.setMnemonics(mn);
   }
   Q3.drawMenus = drawMenus;
@@ -660,6 +667,7 @@
   B('Ctrl+Q', 'Chiqish', function () { if (Q3.host) Q3.host.Exit(); });
   B('Ctrl+R', 'Qayta yuklash', reload);
   B('Ctrl+L', 'Lug‘at (so‘zlarni yodlash)', function () { Q3.lugat(); });
+  B('Ctrl+Shift+L', 'Lug‘atni takrorlash', function () { Q3.lugatStudy(); });
   B('F5', null, reload);
   B('F11', 'To‘liq ekran', fullScreen);
   B('Ctrl+Shift+R', 'Tasodifiy oyat', Q3.random);

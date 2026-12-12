@@ -173,3 +173,41 @@ button, select, input { font: inherit; color: inherit; }
 .lg-card b { display: block; font-size: 18px; color: var(--brand); }
 .lg-card small { color: var(--muted); }
 .lg-stat { max-height: 40vh; }
+
+.lg-stage { text-align: center; padding: 8px 0; }
+.lg-card2 { border: 1px solid var(--line); border-radius: 12px; background: var(--tool); padding: 18px 12px; margin: 6px auto 12px; max-width: 520px; }
+.lg-card2 small { display: block; color: var(--muted); font-size: 11px; letter-spacing: .06em; }
+.lg-big { font-size: 56px; line-height: 1.6; color: var(--brand); }
+.lg-bigtr { font-size: 24px; font-weight: 600; padding: 14px 0; }
+.lg-ans { margin-bottom: 12px; }
+.lg-meta { display: block; color: var(--muted); margin-top: 4px; }
+.lg-grade { display: flex; gap: 10px; justify-content: center; }
+.lg-grade .btn { min-width: 150px; }
+.lg-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 560px; margin: 0 auto 8px; }
+.lg-opt { display: flex; gap: 8px; align-items: center; justify-content: flex-start; text-align: left; min-height: 44px; }
+.lg-opt .lg-n { color: var(--muted); font-size: 12px; }
+.lg-arbtn { font-size: 26px; flex: 1; text-align: center; }
+.lg-opt.ok { background: #d6f2dc !important; border-color: #3aa656 !important; }
+.lg-opt.bad { background: #fadada !important; border-color: #d04444 !important; }
+.lg-grade .bad { color: #b03030; }
+.lg-done { padding: 24px 0; }
+.lg-cards { grid-template-columns: repeat(5, 1fr); }
+
+#lgprint { display: none; }
+@media print {
+  body.lgprinting > *:not(#lgprint) { display: none !important; }
+  html:has(body.lgprinting) { background: #fff !important; }
+  html:has(body.lgprinting), body.lgprinting { height: auto !important; overflow: visible !important; display: block !important; background: #fff !important; }
+  body.lgprinting #lgprint { display: block !important; color: #000; font: 12px 'Segoe UI', sans-serif; }
+  #lgprint h1 { font-size: 18px; margin: 0 0 4px; color: #0f4c81; }
+  #lgprint .lp-sub { color: #555; font-size: 11px; margin: 2px 0 10px; }
+  #lgprint table.lp { width: 100%; border-collapse: collapse; }
+  #lgprint table.lp th { text-align: left; border-bottom: 2px solid #0f4c81; padding: 3px 5px; font-size: 11px; }
+  #lgprint table.lp td { border-bottom: 1px solid #ddd; padding: 2px 5px; vertical-align: middle; }
+  #lgprint tr { page-break-inside: avoid; }
+  #lgprint .lp-sura td { background: #d9f0ee; font-weight: 700; font-size: 13px; padding: 5px; }
+  #lgprint .lp-root td { background: #f1f7f7; padding: 2px 5px; }
+  #lgprint .lp-root .ar { font-size: 17px; color: #0f4c81; }
+  #lgprint .lp-ar { font-size: 20px; text-align: right; width: 110px; line-height: 1.5; }
+  #lgprint .lp-box { text-align: center; font-size: 15px; width: 26px; }
+}
