@@ -438,7 +438,8 @@
       el('p', null, [el('b', { text: 'Qur’on va Sarf' }), ' · Windows · versiya ' + v]),
       el('p', { text: 'Qur’on matnini o‘qish, tarjimasi bilan solishtirish, so‘zlarning sarf (morfologiya) tahlili, tasrif jadvallari, tajvid ranglari va tilovatni tinglash uchun dastur.' }),
       el('p', null, ['Muallif: ', el('b', { text: 'Xayrullo Komilov' }), '. Mustaqil loyiha: oyna, o‘quvchi, qidiruv, pleyer va sarf paneli shu loyiha uchun yozilgan.']),
-      el('p', { text: 'Manbalar: Qur’on matni (Usmoniy) va metama’lumotlar (juz, hizb, sahifa, sajda, nozil tartibi) — Tanzil.net (CC BY 3.0), o‘zgartirilmagan. Tarjima — Muhammad Sodiq Muhammad Yusuf. Sarf tahlili, tasrif va lug‘at ma’lumotlari — loyihaning o‘z bazasi (SARF-MANBALARI.txt). Tilovat — EveryAyah.com, so‘zlar audiosi — Quran.com (QuranCDN). Shrift — Scheherazade (SIL Open Font License).' })])],
+      el('p', { text: 'Manbalar: Qur’on matni (Usmoniy) va metama’lumotlar (juz, hizb, sahifa, sajda, nozil tartibi) — Tanzil.net (CC BY 3.0), o‘zgartirilmagan. Tarjima — Muhammad Sodiq Muhammad Yusuf. Sarf tahlili, tasrif va lug‘at ma’lumotlari — loyihaning o‘z bazasi (SARF-MANBALARI.txt). Tilovat — EveryAyah.com, so‘zlar audiosi — Quran.com (QuranCDN). Shrift — Scheherazade (SIL Open Font License).' }),
+      el('p', null, ['Maxfiylik: dastur hech qanday shaxsiy ma’lumot yig‘maydi. ', el('a', { href: 'https://xkomilov.github.io/quronvasarf/privacy.html', target: '_blank', rel: 'noopener', text: 'Maxfiylik siyosati' })])])],
       [{ label: 'Qisqa tugmalar', run: function () { setTimeout(keysDialog, 0); } }, { label: 'Yopish', primary: true }]);
   }
   function keysDialog() {
