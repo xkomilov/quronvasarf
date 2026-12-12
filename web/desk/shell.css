@@ -43,6 +43,7 @@ button, select, input { font: inherit; color: inherit; }
 #toolbar select, #toolbar input { height: 28px; border-radius: 6px; border: 1px solid var(--tb-line, var(--line)); background: var(--tb-bg, #fff); color: var(--ink); padding: 0 6px; }
 #toolbar #sura { width: 190px; }
 #toolbar #aya { width: 72px; }
+#toolbar #ruku { width: 72px; }
 .tb { height: 28px; min-width: 30px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--tb-line, var(--line)); background: var(--tb-bg, #fff);
   color: var(--brand); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 .tb:hover { background: var(--tb-hover, var(--tool)); border-color: var(--brand2); }

@@ -222,6 +222,14 @@
     ui.aya.onchange = gotoInput;
     var goBtn = el('button', { 'class': 'tb', text: 'O‘tish', title: 'Oyatga o‘tish', onclick: gotoInput });
     bar.appendChild(el('div', { 'class': 'grp' }, [el('label', { 'for': 'sura', text: 'Sura' }), ui.sura, el('label', { 'for': 'aya', text: 'Oyat' }), ui.aya, goBtn]));
+    // moving by ruku‘: previous / number list (1-556) / next
+    ui.ruku = el('select', { id: 'ruku', title: 'Ruku‘ raqami (1–' + Desk.RUKUS + ')' });
+    for (var r = 1; r <= Desk.RUKUS; r++) ui.ruku.appendChild(el('option', { value: r, text: r }));
+    ui.ruku.onchange = function () { rukuGo(Number(ui.ruku.value)); frame.focus(); };
+    bar.appendChild(el('div', { 'class': 'grp' }, [
+      tb(null, 'Oldingi ruku‘ (Ctrl+Shift+←)', function () { ruku(-1); }, '‹'),
+      el('label', { 'for': 'ruku', text: 'Ruku‘' }), ui.ruku,
+      tb(null, 'Keyingi ruku‘ (Ctrl+Shift+→)', function () { ruku(1); }, '›')]));
     bar.appendChild(el('div', { 'class': 'sep' }));
     var seg = el('div', { 'class': 'seg2', role: 'tablist', title: 'Tajvid: rangli harflar va qoidalar · Tasrif: so‘z jadvallari' }, [
       el('button', { 'class': S.tajweed ? 'on' : '', text: 'Tajvid', onclick: function () { if (!S.tajweed) setTajweed(true); } }),
@@ -266,6 +274,7 @@
     var g = focusG >= 0 ? focusG : cur, p = Desk.ref(g);
     if (ui.sura && document.activeElement !== ui.sura) ui.sura.value = p.s;
     if (ui.aya && document.activeElement !== ui.aya) { ayaOptions(p.s); ui.aya.value = p.a; }
+    if (ui.ruku && document.activeElement !== ui.ruku) ui.ruku.value = Desk.rukuOf(g);
     {
       var first = Desk.gid(p.s, 1), lastG = first + Desk.count(p.s) - 1;
       var j1 = Desk.juzOf(first), j2 = Desk.juzOf(lastG), pg1 = Desk.pageOf(first), pg2 = Desk.pageOf(lastG);
