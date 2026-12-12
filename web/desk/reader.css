@@ -66,3 +66,7 @@ body.sarf-full .sarf-panel { top: 0 !important; }
 ::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 6px; border: 3px solid var(--bg); }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* Lug'at: yodlanmagan / yodlangan so'zlar */
+.lg-unk { background: rgba(255, 193, 7, .30); border-radius: 4px; box-shadow: 0 1px 0 rgba(200, 140, 0, .6); }
+.lg-kn { background: rgba(58, 166, 86, .20); border-radius: 4px; }

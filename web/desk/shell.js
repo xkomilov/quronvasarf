@@ -187,7 +187,9 @@
       focusG = g; update();
       openMenu(Q3.ayaItems(g), r.left + x, r.top + y);
     },
-    searchForm: function (word) { if (Q3.searchForm) Q3.searchForm(word); }
+    searchForm: function (word) { if (Q3.searchForm) Q3.searchForm(word); },
+    lugatReady: function (cb) { if (Q3.lugatReady) Q3.lugatReady(cb); },
+    lugatState: function (s, a, k) { return Q3.lugatState ? Q3.lugatState(s, a, k) : null; }
   };
   // the window's own text: never the frame's title
   window.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement === frame) closeMenus(); }, 0); });

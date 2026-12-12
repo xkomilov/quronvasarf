@@ -207,6 +207,29 @@
     hideTip();
   }, { passive: true });
 
+  // Lug'at (vocabulary) marks: the words not yet memorised (or the memorised ones) are tinted
+  var lgTimer = null;
+  function applyLugat() {
+    var mode = Desk.settings().lugatMark || 'off';
+    Array.prototype.forEach.call(document.querySelectorAll('.lg-unk, .lg-kn'), function (w) { w.classList.remove('lg-unk', 'lg-kn'); });
+    if (mode === 'off' || !QS || !QS.lugatReady) return;
+    QS.lugatReady(function () {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-sarf-aya]'), function (anchor) {
+        var s = Number(anchor.getAttribute('data-sarf-sura')), a = Number(anchor.getAttribute('data-sarf-aya'));
+        Array.prototype.forEach.call(anchor.querySelectorAll('[data-tj]'), function (w) {
+          var st = QS.lugatState(s, a, Number(w.getAttribute('data-tj')));
+          if (st === 'unknown' && mode === 'unknown') w.classList.add('lg-unk');
+          else if (st === 'known' && mode === 'known') w.classList.add('lg-kn');
+        });
+      });
+    });
+  }
+  window.lugatRepaint = applyLugat;
+  if ((Desk.settings().lugatMark || 'off') !== 'off') {
+    new MutationObserver(function () { clearTimeout(lgTimer); lgTimer = setTimeout(applyLugat, 250); }).observe(document.body, { childList: true, subtree: true });
+    setTimeout(applyLugat, 300);
+  }
+
   // Search marks: dictionary words by their number in the verse (data-tj), or text pieces.
   var MARKS = /[ً-ٰٟۖ-ۭـ]/g;
   function fold(s) { return s.replace(MARKS, '').replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه'); }

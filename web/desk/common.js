@@ -8,7 +8,7 @@
     theme: 'samarqand', ar: 40, tr: 17, font: 'QuranFont', layout: 'mixed', quranBlock: false,
     trans: ['uz'], tajweed: true, paging: 'sura', pageSize: 10, names: 'uz', perPage: 40,
     toolbar: true, details: true, player: true, continuous: true, sarfFull: false, sarfLang: 'uz.sarf',
-    tray: false, ruku: true, resume: true, searchW: 440, searchOpen: false, history: []
+    tray: false, lugatMark: 'off', ruku: true, resume: true, searchW: 440, searchOpen: false, history: []
   };
   function read(key, fallback) {
     try { var v = JSON.parse(localStorage.getItem(key)); return v === null || v === undefined ? fallback : v; }

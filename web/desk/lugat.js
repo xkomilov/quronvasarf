@@ -38,7 +38,7 @@
   }
 
   function known() { if (!KNOWN) { try { KNOWN = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { KNOWN = {}; } } return KNOWN; }
-  function saveKnown() { try { localStorage.setItem(KEY, JSON.stringify(known())); } catch (e) {} }
+  function saveKnown() { try { localStorage.setItem(KEY, JSON.stringify(known())); } catch (e) {} if (Q3.lugatRepaint) Q3.lugatRepaint(); }
   function setKnown(row, on) { var k = known(); if (on) k[row.key] = Date.now(); else delete k[row.key]; }
 
   function posName(r) { return (POS[r.pos] || 'so‘z') + (r.pos === 'V' && r.bob ? ' · ' + r.bob + ' bob' : ''); }
@@ -450,6 +450,64 @@
   Q3.lugatPdf = function () { exportDialog('pdf'); };
   Q3.lugatXlsx = function () { exportDialog('xlsx'); };
   Q3.lugatStats = statsDialog;
+
+  // ---- o'qish oynasida belgilash: har bir so'z qaysi lug'at so'ziga tegishli -----------------------------------
+  var CODE = null, LEM = null, mapLoading = null;
+  function loadMap(done) {
+    if (CODE) { done(); return; }
+    if (mapLoading) { mapLoading.push(done); return; }
+    mapLoading = [done];
+    load(function () {
+      var e = document.createElement('script'); e.src = 'web/data/index.js'; e.charset = 'utf-8';
+      e.onload = e.onerror = function () {
+        var idx = window.QS_INDEX || {};
+        LEM = {}; CODE = new Map();
+        ROWS.forEach(function (r) { var k = r.root + '|' + r.form; (LEM[k] = LEM[k] || []).push(r); });
+        Object.keys(idx).forEach(function (root) {
+          Object.keys(idx[root]).forEach(function (lemma) {
+            var k = root + '|' + lemma; if (!LEM[k]) return;
+            idx[root][lemma].forEach(function (c) { CODE.set(c, k); });
+          });
+        });
+        var f = mapLoading; mapLoading = null; f.forEach(function (x) { x(); });
+      };
+      document.head.appendChild(e);
+    });
+  }
+  // null - so'z lug'atda yo'q (yuklama va h.k.), 'known' - yodlangan, 'unknown' - yodlanmagan
+  Q3.lugatState = function (s, a, k) {
+    if (!CODE) return undefined;
+    var lk = CODE.get(s * 1e6 + a * 1e3 + k); if (!lk) return null;
+    var kn = known();
+    return LEM[lk].some(function (r) { return kn[r.key]; }) ? 'known' : 'unknown';
+  };
+  Q3.lugatReady = function (cb) { loadMap(cb); };
+  Q3.lugatRepaint = function () {
+    try { var w = document.getElementById('page').contentWindow; if (w && w.lugatRepaint) w.lugatRepaint(); } catch (e) {}
+  };
+
+  // ---- jarayonni faylga saqlash va qayta yuklash --------------------------------------------------------------
+  function saveProgress() {
+    var text = JSON.stringify({ app: 'Qur’on va Sarf', kind: 'lugat', version: 1, saved: new Date().toISOString(), known: known(), srs: srs() }, null, 1);
+    if (!Q3.host) { toast('Faqat dasturning o‘zida ishlaydi'); return; }
+    if (Q3.host.SaveText('lugat-jarayon.json', text, 'Lug‘at jarayoni (*.json)|*.json')) toast('Lug‘at jarayoni saqlandi');
+  }
+  function loadProgress() {
+    function got(text) {
+      if (!text) return;
+      var d; try { d = JSON.parse(text); } catch (e) { d = null; }
+      if (!d || d.kind !== 'lugat' || typeof d.known !== 'object') { Q3.dialog('Yuklab bo‘lmadi', [el('p', { text: 'Bu Lug‘at jarayoni fayli emas.' })], [{ label: 'Yopish', primary: true }]); return; }
+      var k = known(), added = 0, s = srs(), cards = (d.srs && d.srs.cards) || {};
+      Object.keys(d.known).forEach(function (key) { if (!k[key]) added++; if (!k[key] || d.known[key] < k[key]) k[key] = d.known[key]; });
+      Object.keys(cards).forEach(function (key) { var c = s.cards[key]; if (!c || (cards[key][2] || 0) > (c[2] || 0)) s.cards[key] = cards[key]; });
+      var days = (d.srs && d.srs.days) || {}; Object.keys(days).forEach(function (ds) { s.days[ds] = Math.max(s.days[ds] || 0, days[ds]); });
+      saveKnown(); saveSrs(); Q3.lugatRepaint();
+      toast('Yuklandi: ' + added + ' ta yangi yodlangan so‘z qo‘shildi');
+    }
+    if (!Q3.host) { toast('Faqat dasturning o‘zida ishlaydi'); return; }
+    if (Q3.webHost) Q3.host.OpenTextAsync('.json', got); else got(Q3.host.OpenText('Lug‘at jarayoni (*.json)|*.json'));
+  }
+  Q3.lugatSave = saveProgress; Q3.lugatLoad = loadProgress;
 
   Q3.lugat = lugat;
 })();
