@@ -164,7 +164,7 @@
     return ROOTS;
   }
   function title(sura, filter) {
-    return 'Lug‘at — ' + (sura ? suraName(sura) + ' surasi (' + sura + ')' : 'hamma suralar') +
+    return 'Lug‘at — ' + (sura ? suraName(sura) + ' surasi' : 'hamma suralar') +
       (filter === 'todo' ? ' · yodlanmaganlar' : filter === 'done' ? ' · yodlanganlar' : '');
   }
   function printHtml(rows, head) {
