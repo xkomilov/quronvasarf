@@ -231,26 +231,31 @@
   }
   function colName(i) { return String.fromCharCode(65 + i); }
   function xlsx(rows) {
-    var heads = ['Sura №', 'Sura', 'O‘zak', 'Shakl', 'Turi', 'Tarjima', 'Uchrash soni', 'Birinchi oyat', 'Yodlandi', 'Quti', 'O‘xshash shakllar'];
+    var heads = ['Sura №', 'Sura', 'O‘zak', 'Shakl', 'Turi', 'Tarjima', 'O‘xshash shakl', 'O‘xshash shakl tarjimasi', 'Uchrash soni', 'Birinchi oyat', 'Yodlandi', 'Quti'];
     function cell(ci, ri, v, style) {
       var ref = colName(ci) + ri;
       if (typeof v === 'number') return '<c r="' + ref + '"' + (style ? ' s="' + style + '"' : '') + '><v>' + v + '</v></c>';
       return '<c r="' + ref + '" t="inlineStr"' + (style ? ' s="' + style + '"' : '') + '><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
     }
     var data = ['<row r="1">' + heads.map(function (h, i) { return cell(i, 1, h, 1); }).join('') + '</row>'];
-    rows.forEach(function (r, i) {
-      var ri = i + 2;
-      data.push('<row r="' + ri + '">' + [r.sura, suraName(r.sura), r.root, r.form, posName(r), r.gloss, r.n, r.sura + ':' + r.aya, r.done ? 'Ha' : '', r.box || 0, r.similar.map(function (x) { return x.form + ' — ' + x.gloss + ' (' + x.n + ')'; }).join('; ')].map(function (v, ci) { return cell(ci, ri, v, ci === 3 ? 2 : 0); }).join('') + '</row>');
+    var ri = 1, kn = known(), cards = srs().cards;
+    function put(vals) { ri++; data.push('<row r="' + ri + '">' + vals.map(function (v, ci) { return cell(ci, ri, v, ci === 3 || ci === 6 ? 2 : 0); }).join('') + '</row>'); }
+    rows.forEach(function (r) {
+      put([r.sura, suraName(r.sura), r.root, r.form, posName(r), r.gloss, '', '', r.n, r.sura + ':' + r.aya, r.done ? 'Ha' : '', r.box || 0]);
+      // o'xshash shakllar: har biri alohida qatorda, tarjimasi asosiy shakl tarjimasidan keyingi ustunlarda
+      r.similar.forEach(function (x) {
+        put([r.sura, suraName(r.sura), r.root, '', posName(x), '', x.form, x.gloss, x.n, x.sura + ':' + x.aya, kn[x.key] ? 'Ha' : '', cards[x.key] ? cards[x.key][0] : 0]);
+      });
     });
     var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
-    var widths = [8, 16, 12, 16, 16, 44, 12, 14, 10, 8, 70];
+    var widths = [8, 16, 12, 16, 16, 40, 16, 40, 12, 14, 10, 8];
     return zip([
       ['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
       ['_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
       ['xl/workbook.xml', X + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Lug‘at" sheetId="1" r:id="rId1"/></sheets></workbook>'],
       ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
       ['xl/styles.xml', X + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><sz val="16"/><name val="Traditional Arabic"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9F0EE"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>'],
-      ['xl/worksheets/sheet1.xml', X + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' + data.join('') + '</sheetData><autoFilter ref="A1:K' + (rows.length + 1) + '"/></worksheet>']
+      ['xl/worksheets/sheet1.xml', X + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' + data.join('') + '</sheetData><autoFilter ref="A1:L' + ri + '"/></worksheet>']
     ]);
   }
   function toBase64(u8) { var s = '', n = 0x8000; for (var i = 0; i < u8.length; i += n) s += String.fromCharCode.apply(null, u8.subarray(i, i + n)); return btoa(s); }
