@@ -296,6 +296,7 @@
       var m = media;
       return JSON.stringify(m && playing ? { t: m.currentTime || 0, d: isFinite(m.duration) ? m.duration : 0 } : { t: 0, d: 0 });
     },
+    refreshReciters: function () { reciterList = null; return 1; },
     addReciter: function (name, url) { var r = host.AddReciter(String(name), String(url)); reciterList = null; return r; },
     removeReciter: function (id) {
       if (reciter().id === id) { var p = prefs(); delete p.reciter; savePrefs(p); }

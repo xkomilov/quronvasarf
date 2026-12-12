@@ -222,6 +222,31 @@
       if (done) done();
     });
   }
+  // a recitation file: lines  name=Qori ismi  and  url=https://everyayah.com/data/Papka/
+  function importRecitationProps() {
+    if (!Q3.host) { toast('Faqat dasturning o‘zida ishlaydi'); return; }
+    hostAsync('OpenText', ['Tilovat (*.properties)|*.properties;*.txt'], '.properties,.txt', function (text) {
+      if (!text) return;
+      var o = {};
+      String(text).replace(/^\uFEFF/, '').split(/\r?\n/).forEach(function (l) {
+        var m = l.match(/^\s*([A-Za-z_.-]+)\s*[=:]\s*(.*?)\s*$/); if (m && l.trim()[0] !== '#') o[m[1].toLowerCase()] = m[2];
+      });
+      if (!o.name || !o.url) { alertBox('Tilovat qo‘shilmadi', 'Faylda «name=Qori ismi» va «url=https://…» qatorlari bo‘lishi kerak.'); return; }
+      var r = call('addReciter', o.name, o.url) || {};
+      if (r.error) { alertBox('Tilovat qo‘shilmadi', r.error); return; }
+      call('setReciter', r.id); Q3.drawPlayer(); drawMenus(); toast('Qori qo‘shildi va tanlandi: ' + o.name);
+    });
+  }
+  // a ZIP with qori.properties (name=, url= is optional) and the verse files 001001.mp3 … 114006.mp3
+  function importRecitationZip() {
+    if (!Q3.host) { toast('Faqat dasturning o‘zida ishlaydi'); return; }
+    hostAsync('ImportRecitation', [], '', function (r) {
+      if (!r) return;
+      if (r.error) { alertBox('Tilovat qo‘shilmadi', r.error); return; }
+      call('refreshReciters'); call('setReciter', r.id); Q3.drawPlayer(); drawMenus();
+      toast('Qori qo‘shildi: ' + r.name + ' (' + r.files + ' ta oyat fayli)');
+    });
+  }
   function alertBox(title, text) { dialog(title, [el('p', { text: text })], [{ label: 'Yopish', primary: true }]); }
 
   function sarfLanguageDialog() {
@@ -609,6 +634,8 @@
           { label: 'Tarjima…', run: function () { importTranslation(); } },
           { label: 'Sarf ZIP paketini qo‘shish…', run: function () { importSarf(); } },
           { label: 'Mavzu…', run: themeDialog },
+          { label: 'Tilovat (*.properties)…', run: importRecitationProps },
+          { label: 'Tilovat ZIP (*.recit.zip)…', run: importRecitationZip },
           { label: 'Qori (tilovat)…', run: reciterDialog }] },
         { label: 'Sarf tahlili tili…', run: sarfLanguageDialog },
         { label: 'Qidiruv', key: 'Ctrl+F', run: Q3.searchFocus },

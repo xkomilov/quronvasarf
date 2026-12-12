@@ -312,6 +312,7 @@
     // the browser cannot open a file at once: these take a function that gets the result
     OpenTextAsync: function (accept, done) { pick(accept, function (f) { readBytes(f, function (b) { done(b ? decode(b) : null); }); }); },
     ImportTranslationAsync: function (done) { pick('.txt,.zip', function (f) { importTranslation(f, done); }); },
+    ImportRecitationAsync: function (done) { done({ error: 'Audio fayllari bor tilovat ZIP faqat Windows dasturida qo‘shiladi. Brauzerda «Tilovat (*.properties)» fayli orqali qori manzilini qo‘shing.' }); },
     ImportSarfPackAsync: function (done) { pick('.zip', function (f) { importSarf(f, done); }); },
     ImportThemeAsync: function (done) { pick('.css', function (f) { importTheme(f, done); }); }
   };
